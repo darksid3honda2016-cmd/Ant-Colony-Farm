@@ -100,7 +100,7 @@ button.on{background:linear-gradient(180deg,#8b6933,#49391f);border-color:#f3d17
 #colonyGoal{max-width:1000px;border:1px solid #577b62;background:linear-gradient(100deg,#173426,#0d211a);border-radius:12px;color:#d3e2cc}
 #colonyGoal b{color:#f0ce7d}
 #saveState{color:#bce5c5}
-#pick{background:linear-gradient(145deg,#071b15f7,#173c2cf7);backdrop-filter:blur(14px)}
+#pick{position:absolute;inset:0;z-index:10;display:grid;pointer-events:auto;background:linear-gradient(145deg,#071b15f7,#173c2cf7);backdrop-filter:blur(14px)}
 #pick button{border-color:#6a9878;background:linear-gradient(145deg,#244d37,#10271e)}
 #pick b{color:#f1ce7d}
 p{color:#b8ceb9;line-height:1.45}
@@ -555,7 +555,7 @@ requestAnimationFrame(loop);
  function load(){try{const raw=localStorage.getItem(STORE);if(!raw){status.textContent='NO SAVE FOUND';say('No saved colony found yet.');return false}const d=JSON.parse(raw);if(![1,2].includes(d.version)||!SPECIES[d.species]||!HABS[d.habitat])throw Error('Unsupported save');clearRun();origStart(d.species,d.habitat);R=Object.assign(R,d.R||{});ants=d.ants||[];brood=d.brood||[];foods=d.foods||[];spider=d.spider||null;time=d.time||0;speed=d.speed??1;over=!!d.over;open0=d.open0||0;markN=d.markN||0;g.set(d.g||[]);mark.set(d.mark||[]);zone.set(d.zone||[]);mound.set(d.mound||[]);disc.set(d.disc||[]);tool=d.tool||'dig';for(const k in toolBtns)toolBtns[k].classList.toggle('on',k===tool);claim.clear();ants.forEach(a=>{if(a.tgt>=0)claim.add(a.tgt)});dirty=true;status.textContent='LOADED · '+new Date().toLocaleTimeString();say('Colony restored. Welcome back.');return true}catch(e){console.error(e);status.textContent='SAVE COULD NOT LOAD';say('Save data could not be loaded.');return false}}
  document.getElementById('saveColony').onclick=save;
  document.getElementById('loadColony').onclick=load;
- document.getElementById('newColony').onclick=()=>{document.getElementById('pick').style.display='grid';showList()};
+ document.getElementById('newColony').onclick=()=>{const picker=document.getElementById('pick');picker.style.display='grid';picker.style.zIndex='10';showList()};
  document.getElementById('restartColony').onclick=()=>{if(!SP){document.getElementById('pick').style.display='grid';showList();return}const si=SPECIES.indexOf(SP),hi=HABS.indexOf(HB);start(si,hi);say('Fresh colony started. Your previous run remains in the save slot until overwritten.')};
  let auto=0;setInterval(()=>{if(ants.length&&!over){auto++;if(auto>=20){auto=0;save();status.textContent='AUTOSAVED · '+new Date().toLocaleTimeString()}}},1000);
  const oldHud=hud;hud=function(){oldHud();const el=document.getElementById('goalProgress');if(el&&ants.length){const chambers=Math.max(0,open0-9),fed=R.sugar>=15&&R.protein>=8,workers=ants.filter(a=>!a.q).length;el.textContent=`${chambers>=8?'✓':'○'} Expand chambers ${chambers}/8 · ${fed?'✓':'○'} Keep food reserves · ${workers>=10?'✓':'○'} Grow workers ${workers}/10`;}}
