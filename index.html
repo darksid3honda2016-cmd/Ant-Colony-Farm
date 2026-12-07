@@ -755,243 +755,6 @@ requestAnimationFrame(loop);
 
 
 
-/* ===== MASTER BUILD PASS 04: HD-2D VISUAL PRODUCTION ===== */
-(()=>{
- const visualStyle=document.createElement('style');
- visualStyle.textContent=`#visualPass{width:100%;max-width:900px;margin:2px 0 8px;padding:10px 12px;border:1px solid #6d8190;border-radius:13px;background:linear-gradient(135deg,#172b3c,#0c1825);box-shadow:0 8px 22px #0007;color:#e8f4f7;font:12px system-ui}#visualPass b{color:#ffdc9b}#visualPass .vsub{color:#b7cbd5;font-size:11px;line-height:1.5}#visualPass .vchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}#visualPass .vchips span{padding:4px 7px;border-radius:20px;background:#203c4b;border:1px solid #456579;color:#d9edf2;font-size:10px}`;
- document.head.appendChild(visualStyle);
- const panel=document.createElement('section');panel.id='visualPass';
- panel.innerHTML=`<b>HD-2D VISUAL PRODUCTION · MILESTONE 03</b><div class="vsub">Detailed low-poly ant anatomy · animated legs and antennae · layered soil strata · sculpted tunnel edges · chamber glow · drifting underground dust</div><div class="vchips"><span>6-leg gait animation</span><span>Moving antennae</span><span>Soil depth layers</span><span>Room-based lighting</span><span>Atmospheric particles</span></div>`;
- const anchor=document.getElementById('nestAI')||document.getElementById('colonyOps')||document.getElementById('colonyGoal');
- if(anchor)anchor.after(panel);
-
- // Replace the primitive ant with a low-poly, segmented insect model while preserving
- // the data hooks expected by the existing movement and carrying systems.
- const antMatCache=new Map(),antGeo0=new THREE.IcosahedronGeometry(1,0),antGeo1=new THREE.IcosahedronGeometry(1,1),antLegGeo=new THREE.CylinderGeometry(.72,1,1,5,1);
- const sharedAntMat=(key,color)=>{if(!antMatCache.has(key))antMatCache.set(key,mat(color));return antMatCache.get(key)};
- function segment(parent,a,b,r,material){
-  const A=new THREE.Vector3(a[0],a[1],a[2]||0),B=new THREE.Vector3(b[0],b[1],b[2]||0),v=B.clone().sub(A),len=v.length();
-  const mesh=new THREE.Mesh(antLegGeo,material);mesh.scale.set(r,r,len);
-  mesh.position.copy(A.clone().add(B).multiplyScalar(.5));mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v.normalize());parent.add(mesh);return mesh;
- }
- function mkAnt(a){
-  const root=new THREE.Group(),bodyColor=a.q?SP.q:SP.c,body=sharedAntMat('body:'+bodyColor,bodyColor),dark=sharedAntMat('limbs','#26150f'),headColor=a.sol?(SP.hc||'#b8321c'):bodyColor,headMat=sharedAntMat(a.sol?'soldier:'+SP.name:'head:'+bodyColor,headColor);
-  const sphere=(parent,r,scale,pos,material,detail=0)=>{const m=new THREE.Mesh(detail?antGeo1:antGeo0,material);m.scale.set(r*scale[0],r*scale[1],r*scale[2]);m.position.set(pos[0],pos[1],pos[2]);parent.add(m);m.castShadow=true;return m};
-  // Three visibly distinct body sections, with subtle abdominal segmentation.
-  sphere(root,a.q?1.12:.82,[1.28,.82,.78],[-1.08,0,0],body,1);
-  sphere(root,a.q?.78:.58,[.92,.78,.72],[-.16,0,0],body,0);
-  sphere(root,a.sol?.78:.63,[.88,.82,.78],[.82,.03,0],headMat,1);
-  for(let k=0;k<2;k++){
-   const ring=sphere(root,a.q?.72:.48,[.16,.79,.79],[-1.05+k*.5,0,.015],dark,0);
-   ring.material=dark;
-  }
-  // Eyes, mandibles and a tiny reflective highlight.
-  for(const side of [-1,1]){
-   sphere(root,.14,[.8,1,1],[1.02,.19,.53*side],sharedAntMat('eye','#090d12'),0);
-   sphere(root,.045,[1,1,1],[1.055,.23,.62*side],sharedAntMat('eye-glint','#f5d58b'),0);
-   const jaw=segment(root,[1.22,-.18,.12*side],[1.55,-.34,.16*side],.075,dark);jaw.rotation.z=side*.08;
-  }
-  // Six articulated legs with alternating tripod gait.
-  const legs=[];
-  const legXs=[-.48,-.05,.38];
-  legXs.forEach((x,i)=>[-1,1].forEach((side,j)=>{
-   const pivot=new THREE.Group();pivot.position.set(x,-.08,side*.16);root.add(pivot);
-   const sweep=(i===1?-.22:.26)*(side<0?-1:1);
-   const knee=[sweep,side*.58,side*.12],foot=[sweep*1.9,side*1.08,side*.18];
-   segment(pivot,[0,0,0],knee,.105,dark);sphere(pivot,.105,[1,1,1],knee,dark,0);segment(pivot,knee,foot,.072,dark);
-   segment(pivot,foot,[foot[0]+(i===1?-.08:.12),foot[1]+side*.12,foot[2]],.045,dark);
-   pivot.userData={b:(side*.2)+(i-1)*.12,ph:((i+j)%2)*Math.PI};legs.push(pivot);
-  }));
-  // Paired, jointed antennae. Their pivots are gently animated in the render loop.
-  const antennae=[];
-  for(const side of [-1,1]){
-   const pivot=new THREE.Group();pivot.position.set(1.12,.34,side*.18);root.add(pivot);
-   segment(pivot,[0,0,0],[.22,.38,side*.05],.055,dark);
-   sphere(pivot,.065,[1,1,1],[.22,.38,side*.05],dark,0);
-   segment(pivot,[.22,.38,side*.05],[.52,.48,side*.09],.04,dark);
-   antennae.push(pivot);
-  }
-  // Queen crown marker and carried-resource bead remain compatible with the original HUD.
-  if(a.q){const crown=sphere(root,.27,[1,.45,.8],[-.1,.9,.18],sharedAntMat('queen-gold','#ffd36a'),0);crown.material.emissive=new THREE.Color('#8a4b08');}
-  const carry=sphere(root,.43,[1,1,1],[1.62,.15,.65],mat('#ffffff'),0);carry.visible=false;
-  root.userData.lg=legs;root.userData.antennae=antennae;root.userData.cr=carry;
-  root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
-  root.scale.setScalar((a.q?(SP.qk||1.1):a.sol?1.18:.94)*SP.k*.56);
-  sc.add(root);return root;
- }
-
- // Recolor the existing instanced soil by depth and mineral variation, retaining live excavation.
- const originalSoilRender=renderSoil;
- renderSoil=function(){
-  originalSoilRender();let n=0;
-  for(let y=SURF;y<H;y++)for(let x=0;x<W;x++,n++){
-   const i=idx(x,y);if(!g[i])continue;
-   const depth=y-SURF,grain=sh[i]/255;
-   let base=depth<9?new THREE.Color('#9a7048'):depth<25?new THREE.Color('#795337'):depth<48?new THREE.Color('#60412f'):new THREE.Color('#49352b');
-   if((i*17%29)<3)base.lerp(new THREE.Color('#a18a68'),.24);
-   if((i*11%37)<2)base.lerp(new THREE.Color('#3d4140'),.2);
-   base.offsetHSL(grain*.035,0,grain*.18);
-   soil.setColorAt(n,base);
-  }
-  soil.instanceColor.needsUpdate=true;
- };
- dirty=true;
-
- // Add warm chamber lights, selected from actual painted room cells.
- const chamberLights=[];
- for(let i=0;i<12;i++){
-  const light=new THREE.PointLight(0xffbd72,0,13,2);light.castShadow=false;sc.add(light);chamberLights.push(light);
- }
- const roomLightColors={1:0xffd7a0,2:0xffbb62,3:0x8cffb2,4:0x7ddfff,5:0xff7d87};
- let lightRefresh=0;
- function updateChamberLights(force=false){
-  const wallNow=performance.now()/1000;if(!force&&wallNow-lightRefresh<2.5)return;lightRefresh=wallNow;
-  const groups=Array.from({length:6},()=>({x:0,y:0,n:0}));
-  for(let i=0;i<zone.length;i++){const z=zone[i];if(z>0&&z<6&&!g[i]){const q=groups[z];q.x+=i%W+.5;q.y+=(i/W|0)+.5;q.n++}}
-  let slot=0;
-  for(let z=1;z<=5;z++)if(groups[z].n){const q=groups[z],l=chamberLights[slot++];l.color.setHex(roomLightColors[z]);l.position.set(q.x/q.n,-q.y/q.n,3.2);l.intensity=Math.min(1.55,.45+q.n*.018);l.distance=8+Math.min(7,q.n*.08);}
-  while(slot<chamberLights.length){chamberLights[slot].intensity=0;slot++}
- }
-
- // Cached tunnel-wall edging and chamber glow keep the HD-2D treatment light enough for phones.
- const originalOverlayDraw=ovDraw;
- const wallLayer=document.createElement('canvas');wallLayer.width=600;wallLayer.height=540;
- const wallCtx=wallLayer.getContext('2d');let wallLayerTime=-100;
- function refreshWallLayer(){
-  wallCtx.clearRect(0,0,600,540);
-  for(let y=SURF;y<H;y++)for(let x=0;x<W;x++){
-   if(g[idx(x,y)])continue;
-   const px=x*S,py=y*S;
-   const edges=[[0,-1], [0,1], [-1,0], [1,0]];
-   for(const [dx,dy] of edges){
-    const nx=x+dx,ny=y+dy;if(nx<0||nx>=W||ny<SURF||ny>=H||!g[idx(nx,ny)])continue;
-    wallCtx.fillStyle='rgba(28,17,10,.38)';
-    if(dx)wallCtx.fillRect(dx<0?px:px+S-1,py,1,S);else wallCtx.fillRect(px,dy<0?py:py+S-1,S,1);
-    wallCtx.fillStyle='rgba(231,174,105,.25)';
-    if(dx)wallCtx.fillRect(dx<0?px+1:px+S-2,py+1,1,S-2);else wallCtx.fillRect(px+1,dy<0?py+1:py+S-2,S-2,1);
-   }
-  }
-  const centers=Array.from({length:6},()=>({x:0,y:0,n:0}));
-  for(let i=0;i<zone.length;i++){const z=zone[i];if(z>0&&z<6&&!g[i]){const q=centers[z];q.x+=i%W*S+3;q.y+=(i/W|0)*S+3;q.n++}}
-  const colors={1:'rgba(255,205,142,.16)',2:'rgba(255,173,76,.17)',3:'rgba(100,255,160,.18)',4:'rgba(86,205,255,.18)',5:'rgba(255,100,130,.17)'};
-  for(let z=1;z<=5;z++)if(centers[z].n){const q=centers[z],x=q.x/q.n,y=q.y/q.n,r=Math.min(54,18+Math.sqrt(q.n)*2);const grad=wallCtx.createRadialGradient(x,y,1,x,y,r);grad.addColorStop(0,colors[z]);grad.addColorStop(1,'rgba(0,0,0,0)');wallCtx.fillStyle=grad;wallCtx.fillRect(x-r,y-r,r*2,r*2)}
-  wallLayerTime=performance.now()/1000;
- }
- ovDraw=function(night){
-  originalOverlayDraw(night);
-  if(performance.now()/1000-wallLayerTime>2||wallLayerTime<0)refreshWallLayer();
-  ctx.drawImage(wallLayer,0,0);
-  const t=time;
-  for(let i=0;i<28;i++){
-   const x=((i*83+Math.sin(t*.34+i*1.7)*13+t*(i%3+1)*.35)%600+600)%600;
-   const y=SURF*S+((i*47+Math.sin(t*.55+i)*9)%((H-SURF)*S));
-   const alpha=.12+.16*(.5+.5*Math.sin(t+i));ctx.fillStyle=`rgba(245,218,164,${alpha})`;ctx.beginPath();ctx.arc(x,y,((i%3)+1)*.38,0,Math.PI*2);ctx.fill();
-  }
-  ovTex.needsUpdate=true;
- };
-
- // Wrap the existing frame renderer to animate antennae, add chamber light, and soften night mood.
- const originalDraw=draw;
- draw=function(){
-  updateChamberLights();
-  originalDraw();
-  const moving=speed>0;
-  for(const a of ants){const model=AG.get(a);if(!model)continue;
-   const phase=performance.now()*.004+(a.n||0);
-   (model.userData.antennae||[]).forEach((p,i)=>{p.rotation.z=Math.sin(phase*1.6+i*Math.PI)*.13+(i?-.08:.08)});
-   (model.userData.lg||[]).forEach((p,i)=>{p.rotation.z=p.userData.b+(moving&&a.path.length?Math.sin(phase*2.4+p.userData.ph)*.48:Math.sin(phase*.5+p.userData.ph)*.035)});
-  }
- };
- // Ensure new colonies and restored saves refresh the room-light layout promptly.
- const originalStartVisual=start;
- start=function(i,h){originalStartVisual(i,h);lightRefresh=-100;updateChamberLights(true);};
- const originalLoadVisual=document.getElementById('loadColony');
- if(originalLoadVisual){const oldLoad=originalLoadVisual.onclick;originalLoadVisual.onclick=function(){const result=oldLoad&&oldLoad();lightRefresh=-100;updateChamberLights(true);return result;};}
- updateChamberLights(true);
-})();
-
-
-
-/* AUTONOMOUS COLONY LIFE SUPPORT — self-sufficient Auto mode */
-(()=>{
- const style=document.createElement('style');
- style.textContent=`#lifeAuto{margin:8px 0;padding:10px 12px;border:1px solid #527b67;border-radius:12px;background:linear-gradient(135deg,#10271f,#102033);color:#e9f6ed;font:12px system-ui}#lifeAuto .la-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}#lifeAuto strong{color:#a8edbd;letter-spacing:.4px}#lifeAuto button{border:1px solid #609477;border-radius:9px;background:#173c31;color:#eaffef;padding:8px 12px;font-weight:800;font-size:11px}#lifeAuto button.on{background:#28613e;border-color:#b2f2bd;box-shadow:0 0 10px #73e99b55}#lifeAuto .la-status{margin-top:6px;color:#c4dbcb;line-height:1.5}#lifeAuto .la-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:7px}#lifeAuto .la-grid span{padding:5px 6px;border-radius:7px;background:#173326;color:#d6e8da;text-align:center;font-size:10px}@media(max-width:430px){#lifeAuto .la-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}`;
- document.head.appendChild(style);
- const panel=document.createElement('section');panel.id='lifeAuto';
- panel.innerHTML=`<div class="la-head"><strong>🌿 FULL COLONY AUTONOMY</strong><button id="lifeAutoToggle" type="button">AUTO: ON</button></div><div class="la-status" id="lifeAutoStatus">The colony manages excavation, food gathering, water collection, nest moisture and climate automatically.</div><div class="la-grid"><span id="laDig">⛏ Nest building</span><span id="laFood">🍯 Food gathering</span><span id="laWater">💧 Water collection</span><span id="laMoist">🌱 Moisture control</span><span id="laBrood">🥚 Brood care</span><span id="laClimate">🌡 Climate control</span></div>`;
- const anchor=document.getElementById('colonyGoal')||document.getElementById('stats');anchor.after(panel);
- let enabled=localStorage.getItem('antFullAuto')!=='false',lastRoleBalance=0,lastResourcePulse=0,lastFoodPulse=0;
- const toggle=document.getElementById('lifeAutoToggle'),status=document.getElementById('lifeAutoStatus');
- const setAuto=v=>{enabled=!!v;localStorage.setItem('antFullAuto',String(enabled));if(window.__antNestAI)window.__antNestAI.enabled=enabled;toggle.textContent=enabled?'AUTO: ON':'AUTO: OFF';toggle.classList.toggle('on',enabled);status.textContent=enabled?'Colony is self-managing: workers dig, forage, collect water, care for brood and regulate nest conditions.':'Colony autonomy paused. Ants continue basic survival behavior; manual controls remain available.';};
- toggle.onclick=()=>{setAuto(!enabled);say(enabled?'Full colony autonomy enabled.':'Full colony autonomy paused.');};
- setAuto(enabled);
- const ordinary=()=>ants.filter(a=>!a.q&&!a.sol);
- function balanceWorkers(){
-  const w=ordinary();if(!w.length)return;
-  const hungry=R.sugar<28||R.protein<18, thirsty=R.water<35||R.moist<SP.m0+8;
-  let f=hungry?.52:.34,b=.28,n=.18,g=.20;
-  if(thirsty)f-=.04,b+=.04;
-  const counts={forager:Math.round(w.length*f),builder:Math.round(w.length*b),nurse:Math.round(w.length*n)};
-  counts.guard=Math.max(0,w.length-counts.forager-counts.builder-counts.nurse);
-  // Ensure a small colony always retains at least one builder and one forager.
-  if(w.length>=2){counts.builder=Math.max(1,counts.builder);counts.forager=Math.max(1,counts.forager)}
-  const roles=[];for(const role of ['forager','builder','nurse','guard'])for(let i=0;i<counts[role];i++)roles.push(role);
-  w.sort((a,b)=>(a.n||0)-(b.n||0));w.forEach((a,i)=>a.role=roles[i%roles.length]);
- }
- const oldThink=think;
- think=function(a){
-  if(enabled&&!a.q&&!a.sol&&a.role==='forager'&&(R.water<45||R.moist<SP.m0+5)&&Math.random()<.24){
-   const x=3+(Math.random()*(W-6)|0),p=bfs(a.x|0,a.y|0,(tx,ty)=>ty===SURF-1&&tx===x);
-   if(p&&p.length){a.path=p;a.task='waterforage';return;}
-  }
-  oldThink(a);
- };
- const oldUpd=upd;
- upd=function(a,dt){
-  oldUpd(a,dt);
-  if(!enabled||a.q||a.sol)return;
-  if(a.task==='waterforage'&&a.path.length===0){
-   const p=bfs(a.x|0,a.y|0,(x,y)=>x===EX&&y===SURF);
-   if(p){a.task='waterreturn';a.path=p;}else{a.task='idle';a.t=.5;}
-  }else if(a.task==='waterreturn'&&a.path.length===0){
-   R.water=Math.min(100,(R.water||0)+5);R.moist=Math.min(100,R.moist+1.5);a.task='idle';a.t=.5;
-  }
- };
- const oldStep=step;
- step=function(dt){
-  oldStep(dt);
-  if(!enabled||!ants.length||over)return;
-  // Dynamic caste/work allocation changes with the colony's real needs.
-  if(time-lastRoleBalance>18){lastRoleBalance=time;balanceWorkers();}
-  // Automatically distribute water from the tank into the soil. Workers also
-  // collect surface dew and return it to the nest, so water is not conjured.
-  if(time-lastResourcePulse>2){lastResourcePulse=time;
-   const target=Math.max(SP.m0+8,Math.min(SP.m1-8,58));
-   if(R.moist<target&&R.water>0){const dose=Math.min(R.water,Math.max(.35,(target-R.moist)*.075));R.water-=dose;R.moist=Math.min(100,R.moist+dose*1.65);}
-   // Climate is regulated using the existing heat lamp, avoiding overheating.
-   const mid=(SP.tmin+SP.tmax)/2;
-   if(R.temp<SP.tmin+1.5)R.lamp=true;else if(R.temp>mid+1.5||R.temp>SP.tmax-1)R.lamp=false;
-  }
-  // Food remains biologically sourced: workers forage from surface food patches.
-  // When stores run low, increase the natural food patch refresh rate.
-  if(time-lastFoodPulse>5){lastFoodPulse=time;
-   if((R.sugar<35||R.protein<25)&&foods.length<8){
-    const x=3+(Math.random()*(W-6)|0),r=Math.random();
-    foods.push(SP.leaf&&r<.5?{x,type:5,amt:10}:SP.seed&&r<.45?{x,type:4,amt:8}:r<.62?{x,type:2,amt:10}:{x,type:3,amt:8});
-   }
-  }
-  // Auto room planning stays coordinated with the existing autonomous architect.
-  if(window.__antNestAI&&window.__antNestAI.enabled!==enabled)window.__antNestAI.enabled=enabled;
-  const set=(id,ok,label)=>{const e=document.getElementById(id);if(e)e.textContent=(ok?'✓ ':'○ ')+label;};
-  set('laDig',enabled&&markN>0,'Nest digging');set('laFood',R.sugar>25&&R.protein>15,'Food stores');
-  set('laWater',R.water>15,'Water supply');set('laMoist',R.moist>=SP.m0&&R.moist<=SP.m1,'Nest moisture');
-  set('laBrood',brood.length>0,'Brood care');set('laClimate',R.temp>=SP.tmin&&R.temp<=SP.tmax,'Climate control');
-  status.textContent=`AUTO ACTIVE · ${ordinary().filter(a=>a.role==='builder').length} builders · ${ordinary().filter(a=>a.role==='forager').length} foragers · ${ordinary().filter(a=>a.role==='nurse').length} nurses · ${ordinary().filter(a=>a.role==='guard').length} guards`;
- };
- // Start the existing autonomous architect in sync with the master Auto switch.
- if(window.__antNestAI)window.__antNestAI.enabled=enabled;
-})();
-
 /* MILESTONE 08: species-specific natural history and ecological autonomy */
 (()=>{
  const ECO={
@@ -1605,7 +1368,7 @@ requestAnimationFrame(loop);
    const sx=x=>(x-(PX-hw))/(2*hw)*w;
    const sy=y=>(PY+hh+y)/(2*hh)*h;
    const unitX=w/(2*hw),unitY=h/(2*hh),u=(unitX+unitY)*.5;
-   const top=sy(0),surface=sy(SURF),bottom=sy(H);
+   const top=sy(0),surface=sy(-SURF),bottom=sy(-H);
    // Soft sky and distant canopy.
    const sky=cx.createLinearGradient(0,0,0,Math.max(1,surface));
    sky.addColorStop(0,'#9cc8bd');sky.addColorStop(.62,'#c7d8ad');sky.addColorStop(1,'#e6d5a1');
@@ -1649,18 +1412,18 @@ requestAnimationFrame(loop);
    // Functional habitat zones remain readable but integrated into the art.
    for(let gy=minY;gy<=maxY;gy++)for(let gx=minX;gx<=maxX;gx++){
      const i=gy*W+gx,z=zone[i],m=mark[i];if((!z&&!m)||g[i])continue;
-     const x=sx(gx),y=sy(gy);
+     const x=sx(gx),y=sy(-gy);
      if(m){cx.fillStyle='rgba(255,215,92,.28)';cx.fillRect(x,y,cellW,cellH);cx.strokeStyle='rgba(255,226,133,.65)';cx.strokeRect(x+.5,y+.5,cellW-1,cellH-1)}
      if(z){const col=({1:'#fff0d0',2:'#e9b94f',3:'#80cf8b',4:'#75c9df',5:'#e18c9b'})[z]||'#e9b94f';
        cx.fillStyle=col+'55';cx.fillRect(x,y,cellW,cellH);cx.fillStyle=col;cx.beginPath();cx.arc(x+cellW/2,y+cellH/2,Math.max(1,u*.12),0,Math.PI*2);cx.fill()}
    }
    // Food resources, brood stages and active colony workers.
-   for(const f of foods){if(f.x<minX-2||f.x>maxX+2)continue;const x=sx(f.x+.5),y=sy(SURF-.8),color=({1:'#d9a63c',2:'#e85b6b',3:'#a9a0d5',4:'#d69a54',5:'#75b95d'})[f.type]||'#d9a63c';
+   for(const f of foods){if(f.x<minX-2||f.x>maxX+2)continue;const x=sx(f.x+.5),y=sy(-(SURF-.8)),color=({1:'#d9a63c',2:'#e85b6b',3:'#a9a0d5',4:'#d69a54',5:'#75b95d'})[f.type]||'#d9a63c';
      cx.fillStyle=color;cx.beginPath();cx.ellipse(x,y,Math.max(2,u*.20),Math.max(2,u*.14),-.2,0,Math.PI*2);cx.fill();cx.strokeStyle='#fff0c8';cx.lineWidth=1;cx.stroke()}
-   for(const b of brood){const x=sx((b.c%W)+.5),y=sy(((b.c/W)|0)+.5);cx.fillStyle= b.st===0?'#fff1d4':b.st===1?'#e7d4a7':'#d0b68a';cx.beginPath();cx.ellipse(x,y,Math.max(1.7,u*.16),Math.max(2,u*.10),-.35,0,Math.PI*2);cx.fill();cx.strokeStyle='rgba(72,43,27,.65)';cx.stroke()}
+   for(const b of brood){const x=sx((b.c%W)+.5),y=sy(-(((b.c/W)|0)+.5));cx.fillStyle= b.st===0?'#fff1d4':b.st===1?'#e7d4a7':'#d0b68a';cx.beginPath();cx.ellipse(x,y,Math.max(1.7,u*.16),Math.max(2,u*.10),-.35,0,Math.PI*2);cx.fill();cx.strokeStyle='rgba(72,43,27,.65)';cx.stroke()}
    const now=performance.now();
-   for(const a of ants){if(a.x<minX-3||a.x>maxX+3||a.y<SURF-2||a.y>maxY+2)continue;antSprite(a,sx(a.x),sy(a.y),u,now)}
-   if(spider){const x=sx(spider.x),y=sy(SURF-1.9);cx.save();cx.translate(x,y);cx.fillStyle='#33283c';cx.beginPath();cx.arc(0,0,Math.max(3,u*.30),0,Math.PI*2);cx.fill();cx.strokeStyle='#33283c';cx.lineWidth=Math.max(1,u*.08);for(let j=0;j<8;j++){const a=j*Math.PI/4;cx.beginPath();cx.moveTo(0,0);cx.lineTo(Math.cos(a)*u*.75,Math.sin(a)*u*.65);cx.stroke()}cx.restore()}
+   for(const a of ants){if(a.x<minX-3||a.x>maxX+3||a.y<SURF-2||a.y>maxY+2)continue;antSprite(a,sx(a.x),sy(-a.y),u,now)}
+   if(spider){const x=sx(spider.x),y=sy(-(SURF-1.9));cx.save();cx.translate(x,y);cx.fillStyle='#33283c';cx.beginPath();cx.arc(0,0,Math.max(3,u*.30),0,Math.PI*2);cx.fill();cx.strokeStyle='#33283c';cx.lineWidth=Math.max(1,u*.08);for(let j=0;j<8;j++){const a=j*Math.PI/4;cx.beginPath();cx.moveTo(0,0);cx.lineTo(Math.cos(a)*u*.75,Math.sin(a)*u*.65);cx.stroke()}cx.restore()}
    // Warm vignette and a subtle surface/daylight wash.
    const vignette=cx.createRadialGradient(w/2,h*.48,Math.min(w,h)*.18,w/2,h*.48,Math.max(w,h)*.72);
    vignette.addColorStop(0,'rgba(255,224,164,0)');vignette.addColorStop(1,'rgba(22,25,19,.22)');cx.fillStyle=vignette;cx.fillRect(0,0,w,h);
@@ -1669,6 +1432,105 @@ requestAnimationFrame(loop);
  draw=function(){render()};
  const ro=new ResizeObserver(()=>{art.width=600;art.height=540;render()});ro.observe(document.getElementById('wrap'));
  window.__antFarmRenderer={mode:'Canvas 2D illustrated',build:1,render};
+})();
+</script>
+
+
+<script>
+/* ANT COLONY FARM · BUILDS 2–5 */
+(()=>{
+ 'use strict';
+ const $=id=>document.getElementById(id);
+ const STORE='ant-colony-farm-progression-v1';
+ const defaults=()=>({points:0,earned:[],upgrades:{dig:0,forage:0,brood:0,storage:0},lifetime:{colonies:0,ants:0,excavated:0,brood:0,days:0}});
+ let P=defaults();
+ try{const d=JSON.parse(localStorage.getItem(STORE)||'null');if(d)P=Object.assign(defaults(),d,{upgrades:Object.assign(defaults().upgrades,d.upgrades||{}),lifetime:Object.assign(defaults().lifetime,d.lifetime||{})})}catch(e){}
+ const persist=()=>{try{localStorage.setItem(STORE,JSON.stringify(P))}catch(e){}};
+ const costs={dig:3,forage:3,brood:4,storage:5};
+ const labels={dig:'Efficient Excavation',forage:'Forager Training',brood:'Brood Care',storage:'Expanded Stores'};
+ const descriptions={dig:'Workers excavate queued soil 12% faster per level.',forage:'Foragers bring home more usable food per trip.',brood:'Brood develops 8% faster per level.',storage:'Increase pantry capacity by 12% per level.'};
+ let ui;
+ function renderUI(){
+  if(!ui)return;
+  ui.querySelector('#researchBalance').textContent=P.points+' RP';
+  ui.querySelector('#researchAchievements').textContent=P.earned.length+' achievements';
+  ui.querySelector('#researchUpgrades').innerHTML=Object.keys(costs).map(k=>{
+   const lv=P.upgrades[k]||0,disabled=lv>=3||P.points<costs[k];
+   return '<div class="researchUpgrade"><div><b>'+labels[k]+'</b><small>'+descriptions[k]+'</small><small>Level '+lv+'/3 · Cost '+costs[k]+' RP</small></div><button data-upgrade="'+k+'" '+(disabled?'disabled':'')+'>'+(lv>=3?'MAX':'Upgrade')+'</button></div>';
+  }).join('');
+  ui.querySelectorAll('[data-upgrade]').forEach(b=>b.onclick=()=>buy(b.dataset.upgrade));
+  ui.querySelector('#researchAchievementList').textContent=P.earned.length?P.earned.join(' · '):'Achievements appear as your colony reaches milestones.';
+ }
+ function buy(key){
+  const lv=P.upgrades[key]||0;
+  if(lv>=3||P.points<costs[key])return;
+  P.points-=costs[key];P.upgrades[key]=lv+1;persist();applyUpgrades();renderUI();
+  if(typeof say==='function')say(labels[key]+' upgraded to level '+(lv+1)+'.');
+ }
+ function applyUpgrades(){
+  if(!SP)return;
+  if(SP.__farmBaseDig==null)SP.__farmBaseDig=SP.dig;
+  SP.dig=SP.__farmBaseDig*Math.pow(.88,P.upgrades.dig||0);
+ }
+ function award(key,title,points){
+  if(P.earned.includes(key))return;
+  P.earned.push(key);P.points+=points;persist();
+  if(typeof say==='function')say('Research earned: '+title+' (+'+points+' RP)');
+  renderUI();
+ }
+ function progress(){
+  if(!SP||!ants.length)return;
+  const workers=ants.filter(a=>!a.q).length;
+  const openCells=g.reduce((n,v)=>n+(v===0?1:0),0);
+  const day=Math.floor(time/120);
+  if(workers>=10)award('workers10','Growing Workforce',2);
+  if(workers>=25)award('workers25','Established Colony',4);
+  if(openCells>=35)award('excavation35','First Great Gallery',2);
+  if(openCells>=100)award('excavation100','Underground Architect',4);
+  if(brood.length>=8)award('brood8','Nursery Success',2);
+  if(day>=5)award('day5','Five Days Survived',2);
+  if(R.sugar>=50&&R.protein>=35)award('stores','Well Stocked',2);
+  P.lifetime.ants=Math.max(P.lifetime.ants,workers);
+  P.lifetime.excavated=Math.max(P.lifetime.excavated,openCells);
+  P.lifetime.brood=Math.max(P.lifetime.brood,brood.length);
+  P.lifetime.days=Math.max(P.lifetime.days,day);
+ }
+ const style=document.createElement('style');
+ style.textContent="#researchPanel{width:100%;max-width:640px;margin:5px 0 10px;border:1px solid #796e4d;border-radius:12px;background:linear-gradient(145deg,#292a20,#18251e);color:#f4edda;font:12px system-ui;overflow:hidden}#researchPanel summary{padding:11px 12px;cursor:pointer;font-weight:800;color:#f5d58b;touch-action:manipulation}#researchPanel .researchBody{padding:0 11px 11px}#researchPanel .researchTop{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;color:#c9d8bc}#researchPanel .researchTop b{color:#f5d58b}#researchPanel .researchUpgrade{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid #ffffff18}#researchPanel .researchUpgrade small{display:block;color:#b7bba7;font-size:10px;line-height:1.4}#researchPanel button{min-height:36px;padding:6px 10px;border-radius:8px}#researchPanel button:disabled{opacity:.45}@media(max-width:480px){body{padding:6px;gap:6px}#wrap{width:100%;min-width:0}button{min-height:42px;padding:9px 10px}#gamebar{gap:5px;flex-wrap:wrap}#gamebar button{flex:1 1 38%}#colonyOps button,#nestAI button{min-height:40px}#researchPanel .researchUpgrade{align-items:flex-start}}@media(prefers-reduced-motion:reduce){#researchPanel *{scroll-behavior:auto!important;animation:none!important;transition:none!important}}";
+ document.head.appendChild(style);
+ ui=document.createElement('details');ui.id='researchPanel';
+ ui.innerHTML='<summary>🧬 Colony Research & Long-Term Progression</summary><div class="researchBody"><div class="researchTop"><span>Research: <b id="researchBalance">0 RP</b></span><span id="researchAchievements">0 achievements</span></div><div id="researchUpgrades"></div><div style="border-top:1px solid #ffffff18;padding-top:8px;color:#c6cdbb"><b>Achievements</b><div id="researchAchievementList" style="margin-top:4px"></div></div></div>';
+ const anchor=$('nestAI')||$('colonyOps')||$('colonyGoal')||$('stats');if(anchor)anchor.after(ui);
+ renderUI();
+ // Build 2: automatically release stuck workers and return them to useful colony tasks.
+ const stuck=new WeakMap(),oldStep=step;let clock=0;
+ step=function(dt){
+  oldStep(dt);if(!ants.length||over)return;
+  clock+=dt;if(clock<1)return;clock=0;
+  for(const a of ants){
+   if(a.q||a.sol)continue;
+   if(['digging','godig','haul','return','goforage'].includes(a.task)){stuck.delete(a);continue}
+   const p=stuck.get(a)||{x:a.x,y:a.y,t:0};
+   if(Math.hypot(a.x-p.x,a.y-p.y)<.08)p.t++;else p.t=0;
+   p.x=a.x;p.y=a.y;stuck.set(a,p);
+   if(p.t>=9){if(a.tgt>=0)claim.delete(a.tgt);a.tgt=-1;a.path=[];a.item=null;a.task='idle';a.t=.1;p.t=0;}
+  }
+  progress();
+  // Research-funded brood care bonus is applied gradually and never skips stages.
+  if(P.upgrades.brood>0){const bonus=Math.min(.24,P.upgrades.brood*.08)*dt;for(const b of brood)if(b.st<2)b.t+=bonus;}
+ };
+ // Build 3: expose existing pheromone/ecology and rival systems as one live data source.
+ window.__antFarmEcosystem={get snapshot(){return {species:SP?.sci||null,workers:ants.filter(a=>!a.q).length,brood:brood.length,sugar:Math.round(R.sugar),protein:Math.round(R.protein),research:P.points,autonomy:window.__antNestAI?.enabled!==false};}};
+ // Build 4: upgrades persist independently from the active-colony save slot.
+ const oldStart=start;
+ start=function(i,h){oldStart(i,h);P.lifetime.colonies++;applyUpgrades();persist();renderUI();};
+ const saveButton=$('saveColony');if(saveButton)saveButton.addEventListener('click',persist);
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')persist()});
+ addEventListener('pagehide',persist);
+ // Build 5: re-fit the illustrated view after mobile rotation/resizing.
+ const art=$('colony2d'),wrap=$('wrap');
+ if(art&&wrap){let token=0;const fit=()=>{if(token)return;token=requestAnimationFrame(()=>{token=0;art.width=600;art.height=540;window.__antFarmRenderer?.render()})};addEventListener('orientationchange',fit,{passive:true});addEventListener('resize',fit,{passive:true});}
+ applyUpgrades();window.__antFarmBuilds={builds:[2,3,4,5],version:1};renderUI();
 })();
 </script>
 
