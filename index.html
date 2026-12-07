@@ -167,10 +167,10 @@ p{color:#b8ceb9;line-height:1.45}
 @media(prefers-reduced-motion:reduce){.st[data-state="warning"],.st[data-state="critical"],.st[data-state="decline"]{animation:none}}
 
 
-/* ANT FARM ILLUSTRATED CANVAS ENGINE */
-#c{opacity:0;touch-action:none}
-#colony2d{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;z-index:2}
-#wrap{isolation:isolate;background:#17251c}
+/* ANT FARM REAL-TIME THREE.JS 3D HABITAT */
+#c{opacity:1;display:block;touch-action:none}
+#colony2d{display:none!important}
+#wrap{isolation:isolate;background:#101a20}
 </style></head><body>
 <h1>ANT COLONY FARM<small>BUILD · GROW · EXPLORE · SURVIVE</small></h1>
 <div id="stats"></div>
@@ -1429,9 +1429,11 @@ requestAnimationFrame(loop);
    vignette.addColorStop(0,'rgba(255,224,164,0)');vignette.addColorStop(1,'rgba(22,25,19,.22)');cx.fillStyle=vignette;cx.fillRect(0,0,w,h);
  }
  const legacyDraw=draw;
- draw=function(){render()};
- const ro=new ResizeObserver(()=>{art.width=600;art.height=540;render()});ro.observe(document.getElementById('wrap'));
- window.__antFarmRenderer={mode:'Canvas 2D illustrated',build:1,render};
+ // Restore the original live Three.js scene as the visible habitat renderer.
+ // The 2D illustration remains dormant so all simulation data and controls stay intact.
+ draw=legacyDraw;
+ const ro=new ResizeObserver(()=>{art.width=600;art.height=540;draw()});ro.observe(document.getElementById('wrap'));
+ window.__antFarmRenderer={mode:'Three.js real-time 3D',build:2,render:()=>draw()};
 })();
 </script>
 
