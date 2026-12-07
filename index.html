@@ -1366,7 +1366,7 @@ requestAnimationFrame(loop);
    cx.clearRect(0,0,w,h);
    const d=205/Z,hh=d*.3249,hw=hh*1.111;
    const sx=x=>(x-(PX-hw))/(2*hw)*w;
-   const sy=y=>(PY+hh+y)/(2*hh)*h;
+   const sy=y=>(PY+hh-y)/(2*hh)*h;
    const unitX=w/(2*hw),unitY=h/(2*hh),u=(unitX+unitY)*.5;
    const top=sy(0),surface=sy(-SURF),bottom=sy(-H);
    // Soft sky and distant canopy.
