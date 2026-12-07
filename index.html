@@ -1519,6 +1519,20 @@ requestAnimationFrame(loop);
   // Research-funded brood care bonus is applied gradually and never skips stages.
   if(P.upgrades.brood>0){const bonus=Math.min(.24,P.upgrades.brood*.08)*dt;for(const b of brood)if(b.st<2)b.t+=bonus;}
  };
+ // Research upgrades have direct simulation effects: better haul returns and larger pantry capacity.
+ const baseCapacity=sCap;
+ sCap=function(){return Math.round(baseCapacity()*(1+(P.upgrades.storage||0)*.12))};
+ const baseUpdate=upd;
+ upd=function(a,dt){
+  const priorTask=a.task,priorCarry=a.carry;
+  baseUpdate(a,dt);
+  if(priorTask==='return'&&a.task==='idle'&&priorCarry){
+   const bonus=P.upgrades.forage||0;
+   if(priorCarry===2)R.sugar+=bonus;
+   else if(priorCarry===3)R.protein+=bonus;
+   else if(priorCarry===4){R.sugar+=bonus*.5;R.protein+=bonus*.5;}
+  }
+ };
  // Build 3: expose existing pheromone/ecology and rival systems as one live data source.
  window.__antFarmEcosystem={get snapshot(){return {species:SP?.sci||null,workers:ants.filter(a=>!a.q).length,brood:brood.length,sugar:Math.round(R.sugar),protein:Math.round(R.protein),research:P.points,autonomy:window.__antNestAI?.enabled!==false};}};
  // Build 4: upgrades persist independently from the active-colony save slot.
