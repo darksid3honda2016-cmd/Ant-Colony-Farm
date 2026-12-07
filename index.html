@@ -166,10 +166,15 @@ p{color:#b8ceb9;line-height:1.45}
 @keyframes hudCriticalPulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.2)}}
 @media(prefers-reduced-motion:reduce){.st[data-state="warning"],.st[data-state="critical"],.st[data-state="decline"]{animation:none}}
 
+
+/* ANT FARM ILLUSTRATED CANVAS ENGINE */
+#c{opacity:0}
+#colony2d{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;z-index:2}
+#wrap{isolation:isolate;background:#17251c}
 </style></head><body>
 <h1>ANT COLONY FARM<small>BUILD · GROW · EXPLORE · SURVIVE</small></h1>
 <div id="stats"></div>
-<div id="wrap"><canvas id="c" width="600" height="540"></canvas><div id="toast"></div><div id="pick"></div></div>
+<div id="wrap"><canvas id="c" width="600" height="540"></canvas><canvas id="colony2d" width="600" height="540" aria-label="Illustrated ant colony habitat"></canvas><div id="toast"></div><div id="pick"></div></div>
 <div class="row" id="hb" style="display:none;align-items:center;gap:8px;background:linear-gradient(#0b1e3a,#07121f);border:2px solid #2d8cff;border-radius:12px;padding:4px 8px;font-size:12px"><img id="hbi" style="height:40px"><span id="hbt"></span></div>
 <div class="row" id="tools"></div>
 <div class="row" id="acts"></div>
@@ -1557,6 +1562,113 @@ requestAnimationFrame(loop);
  const originalStart=start;
  start=function(...args){for(const e of [...rivals])removeRival(e);raidClock=0;return originalStart.apply(this,args)};
  window.__antFarmAudio={get settings(){return {...prefs}},get rivalCount(){return rivals.length},enable:enableAudio};
+})();
+</script>
+
+
+<script>
+/* ANT FARM ILLUSTRATED CANVAS ENGINE — Build 1
+   Reuses the live simulation arrays and camera controls. The WebGL canvas remains
+   as a hidden compatibility/input surface; all visible habitat graphics are Canvas 2D. */
+(()=>{
+ const art=document.getElementById('colony2d'),cx=art.getContext('2d',{alpha:false});
+ const soilPalette=['#69452d','#795136','#88603d','#62402c','#9a7048'];
+ const cavePalette=['#171c19','#20251e','#27291f'];
+ let lastW=0,lastH=0;
+ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+ function roundRect(x,y,w,h,r,fill,stroke){
+   cx.beginPath();cx.roundRect(x,y,w,h,r);if(fill){cx.fillStyle=fill;cx.fill()}if(stroke){cx.strokeStyle=stroke;cx.lineWidth=1;cx.stroke()}
+ }
+ function antSprite(a,x,y,u,t){
+   const moving=!!(a.path&&a.path.length&&speed>0),bob=moving?Math.sin(t*.012+(a.id||0))*.10*u:0;
+   const scale=(a.q?1.35:a.sol?1.12:.9)*u;
+   cx.save();cx.translate(x,y+bob);cx.rotate(-(a.a||0));
+   const body=a.q?'#a94b32':a.sol?(SP.hc||'#b8321c'):(SP.c||'#4a3025');
+   cx.lineCap='round';cx.lineWidth=Math.max(1,u*.10);cx.strokeStyle='#24160f';
+   for(let i=0;i<3;i++)for(const side of [-1,1]){
+     const phase=moving?Math.sin(t*.025+i*1.8+(side>0?Math.PI:0))*.18:0;
+     cx.beginPath();cx.moveTo((-u*.10+i*u*.18)*scale,side*u*.05*scale);
+     cx.quadraticCurveTo((-u*.2+i*u*.2)*scale,side*(u*.27+phase*u)*scale,(-u*.35+i*u*.24)*scale,side*u*.34*scale);cx.stroke();
+   }
+   cx.fillStyle=body;cx.beginPath();cx.ellipse(-u*.28*scale,0,u*.25*scale,u*.17*scale,0,0,Math.PI*2);cx.fill();
+   cx.beginPath();cx.ellipse(u*.02*scale,0,u*.13*scale,u*.12*scale,0,0,Math.PI*2);cx.fill();
+   cx.beginPath();cx.ellipse(u*.25*scale,0,u*.17*scale,u*.15*scale,0,0,Math.PI*2);cx.fill();
+   cx.fillStyle='#fff0c7';cx.beginPath();cx.arc(u*.30*scale,-u*.045*scale,Math.max(.7,u*.025*scale),0,Math.PI*2);cx.fill();
+   if(a.q){cx.strokeStyle='#ffd36b';cx.lineWidth=Math.max(1,u*.045);cx.beginPath();cx.arc(-u*.02*scale,-u*.23*scale,u*.13*scale,Math.PI,Math.PI*2);cx.stroke()}
+   if(a.carry){cx.fillStyle=({1:'#e9b44c',2:'#ef5470',3:'#b6a2d8',4:'#d8a45d',5:'#83bd63'})[a.carry]||'#e9b44c';cx.beginPath();cx.arc(u*.49*scale,-u*.12*scale,u*.13*scale,0,Math.PI*2);cx.fill();cx.strokeStyle='#fff0c7';cx.lineWidth=1;cx.stroke()}
+   cx.restore();
+ }
+ function render(){
+   const w=art.width,h=art.height;
+   cx.clearRect(0,0,w,h);
+   const d=205/Z,hh=d*.3249,hw=hh*1.111;
+   const sx=x=>(x-(PX-hw))/(2*hw)*w;
+   const sy=y=>(PY+hh+y)/(2*hh)*h;
+   const unitX=w/(2*hw),unitY=h/(2*hh),u=(unitX+unitY)*.5;
+   const top=sy(0),surface=sy(SURF),bottom=sy(H);
+   // Soft sky and distant canopy.
+   const sky=cx.createLinearGradient(0,0,0,Math.max(1,surface));
+   sky.addColorStop(0,'#9cc8bd');sky.addColorStop(.62,'#c7d8ad');sky.addColorStop(1,'#e6d5a1');
+   cx.fillStyle=sky;cx.fillRect(0,0,w,h);
+   for(let i=0;i<14;i++){
+     const x=((i*97+19)%720)-60,yy=surface-u*(2+(i%4));
+     cx.fillStyle=['#4f8052','#67965b','#86a967'][i%3];cx.beginPath();cx.ellipse(x,yy,u*(3+i%3),u*(.7+i%2*.4),0,0,Math.PI*2);cx.fill();
+   }
+   // Underground soil bed with layered illustrated strata.
+   const earth=cx.createLinearGradient(0,surface,0,h);
+   earth.addColorStop(0,'#9b7049');earth.addColorStop(.12,'#795337');earth.addColorStop(.55,'#563b2c');earth.addColorStop(1,'#382b25');
+   cx.fillStyle=earth;cx.fillRect(0,surface,w,h-surface);
+   // Soil cell texture follows actual excavation map.
+   const cellW=unitX,cellH=unitY;
+   const minX=clamp(Math.floor(PX-hw)-1,0,W-1),maxX=clamp(Math.ceil(PX+hw)+1,0,W);
+   const minY=clamp(Math.floor(-PY-hh)-1,SURF,H-1),maxY=clamp(Math.ceil(-PY+hh)+1,SURF,H);
+   for(let gy=minY;gy<=maxY;gy++)for(let gx=minX;gx<=maxX;gx++){
+     const i=gy*W+gx,x=sx(gx),y=sy(gy);
+     if(g[i]){
+       const tone=soilPalette[(gx*13+gy*7+(sh[i]>0?1:0))%soilPalette.length];
+       cx.fillStyle=tone;cx.fillRect(x,y,cellW+.4,cellH+.4);
+       cx.strokeStyle='rgba(35,22,15,.20)';cx.lineWidth=Math.max(.45,u*.035);cx.strokeRect(x,y,cellW,cellH);
+       if((gx*7+gy*11)%17===0){cx.fillStyle='rgba(221,177,119,.22)';cx.fillRect(x+cellW*.2,y+cellH*.25,cellW*.28,Math.max(1,cellH*.12))}
+     }else{
+       cx.fillStyle=cavePalette[(gx+gy)%3];cx.fillRect(x,y,cellW+.4,cellH+.4);
+     }
+   }
+   // Curved root systems, embedded into the soil surface.
+   cx.save();cx.strokeStyle='#b18a55';cx.lineCap='round';
+   for(let r=0;r<9;r++){const rx=sx((r*17+8)%W),ry=surface+u*(r%3);
+     cx.lineWidth=Math.max(1,u*(.10+r%3*.035));cx.beginPath();cx.moveTo(rx,ry);
+     cx.bezierCurveTo(rx+u*2,ry+u*3,rx-u*(1+r%3),ry+u*5,rx+u*(r%4),ry+u*(7+r%5));cx.stroke()}
+   cx.restore();
+   // Mound and grass fringe, based on the live excavation spoil.
+   cx.fillStyle='#765038';cx.beginPath();cx.moveTo(sx(0),surface);
+   for(let gx=0;gx<=W;gx++){const mh=mound[gx]||0;cx.lineTo(sx(gx),surface-Math.min(14,mh*1.4)*unitY)}
+   cx.lineTo(sx(W),surface);cx.closePath();cx.fill();
+   cx.fillStyle='#477b42';cx.fillRect(0,surface-2.5*u,w,3*u);
+   for(let k=0;k<Math.ceil(w/5);k++){const x=k*5+((k*17)%4),y=surface-2*u;
+     cx.strokeStyle=k%3?'#5b9148':'#83a95b';cx.lineWidth=Math.max(1,u*.07);cx.beginPath();cx.moveTo(x,y);cx.lineTo(x-1.5,y-u*(.5+(k%4)*.16));cx.moveTo(x,y);cx.lineTo(x+2,y-u*(.7+(k%3)*.2));cx.stroke()}
+   // Functional habitat zones remain readable but integrated into the art.
+   for(let gy=minY;gy<=maxY;gy++)for(let gx=minX;gx<=maxX;gx++){
+     const i=gy*W+gx,z=zone[i],m=mark[i];if((!z&&!m)||g[i])continue;
+     const x=sx(gx),y=sy(gy);
+     if(m){cx.fillStyle='rgba(255,215,92,.28)';cx.fillRect(x,y,cellW,cellH);cx.strokeStyle='rgba(255,226,133,.65)';cx.strokeRect(x+.5,y+.5,cellW-1,cellH-1)}
+     if(z){const col=({1:'#fff0d0',2:'#e9b94f',3:'#80cf8b',4:'#75c9df',5:'#e18c9b'})[z]||'#e9b94f';
+       cx.fillStyle=col+'55';cx.fillRect(x,y,cellW,cellH);cx.fillStyle=col;cx.beginPath();cx.arc(x+cellW/2,y+cellH/2,Math.max(1,u*.12),0,Math.PI*2);cx.fill()}
+   }
+   // Food resources, brood stages and active colony workers.
+   for(const f of foods){if(f.x<minX-2||f.x>maxX+2)continue;const x=sx(f.x+.5),y=sy(SURF-.8),color=({1:'#d9a63c',2:'#e85b6b',3:'#a9a0d5',4:'#d69a54',5:'#75b95d'})[f.type]||'#d9a63c';
+     cx.fillStyle=color;cx.beginPath();cx.ellipse(x,y,Math.max(2,u*.20),Math.max(2,u*.14),-.2,0,Math.PI*2);cx.fill();cx.strokeStyle='#fff0c8';cx.lineWidth=1;cx.stroke()}
+   for(const b of brood){const x=sx((b.c%W)+.5),y=sy(((b.c/W)|0)+.5);cx.fillStyle= b.st===0?'#fff1d4':b.st===1?'#e7d4a7':'#d0b68a';cx.beginPath();cx.ellipse(x,y,Math.max(1.7,u*.16),Math.max(2,u*.10),-.35,0,Math.PI*2);cx.fill();cx.strokeStyle='rgba(72,43,27,.65)';cx.stroke()}
+   const now=performance.now();
+   for(const a of ants){if(a.x<minX-3||a.x>maxX+3||a.y<SURF-2||a.y>maxY+2)continue;antSprite(a,sx(a.x),sy(a.y),u,now)}
+   if(spider){const x=sx(spider.x),y=sy(SURF-1.9);cx.save();cx.translate(x,y);cx.fillStyle='#33283c';cx.beginPath();cx.arc(0,0,Math.max(3,u*.30),0,Math.PI*2);cx.fill();cx.strokeStyle='#33283c';cx.lineWidth=Math.max(1,u*.08);for(let j=0;j<8;j++){const a=j*Math.PI/4;cx.beginPath();cx.moveTo(0,0);cx.lineTo(Math.cos(a)*u*.75,Math.sin(a)*u*.65);cx.stroke()}cx.restore()}
+   // Warm vignette and a subtle surface/daylight wash.
+   const vignette=cx.createRadialGradient(w/2,h*.48,Math.min(w,h)*.18,w/2,h*.48,Math.max(w,h)*.72);
+   vignette.addColorStop(0,'rgba(255,224,164,0)');vignette.addColorStop(1,'rgba(22,25,19,.22)');cx.fillStyle=vignette;cx.fillRect(0,0,w,h);
+ }
+ const legacyDraw=draw;
+ draw=function(){render()};
+ const ro=new ResizeObserver(()=>{art.width=600;art.height=540;render()});ro.observe(document.getElementById('wrap'));
+ window.__antFarmRenderer={mode:'Canvas 2D illustrated',build:1,render};
 })();
 </script>
 
