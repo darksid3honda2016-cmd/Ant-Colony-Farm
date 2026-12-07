@@ -1411,9 +1411,9 @@ requestAnimationFrame(loop);
      cx.strokeStyle=k%3?'#5b9148':'#83a95b';cx.lineWidth=Math.max(1,u*.07);cx.beginPath();cx.moveTo(x,y);cx.lineTo(x-1.5,y-u*(.5+(k%4)*.16));cx.moveTo(x,y);cx.lineTo(x+2,y-u*(.7+(k%3)*.2));cx.stroke()}
    // Functional habitat zones remain readable but integrated into the art.
    for(let gy=minY;gy<=maxY;gy++)for(let gx=minX;gx<=maxX;gx++){
-     const i=gy*W+gx,z=zone[i],m=mark[i];if((!z&&!m)||g[i])continue;
+     const i=gy*W+gx,z=zone[i],m=mark[i];if(!z&&!m)continue;
      const x=sx(gx),y=sy(-gy);
-     if(m){cx.fillStyle='rgba(255,215,92,.28)';cx.fillRect(x,y,cellW,cellH);cx.strokeStyle='rgba(255,226,133,.65)';cx.strokeRect(x+.5,y+.5,cellW-1,cellH-1)}
+     if(m&&g[i]){const pulse=.82+.18*Math.sin(performance.now()/260+(gx+gy)*.7);cx.fillStyle=`rgba(255,211,73,${.34*pulse})`;cx.fillRect(x,y,cellW,cellH);cx.strokeStyle=`rgba(255,239,164,${.92*pulse})`;cx.lineWidth=Math.max(1,u*.055);cx.strokeRect(x+.7,y+.7,Math.max(0,cellW-1.4),Math.max(0,cellH-1.4));cx.fillStyle=`rgba(255,248,205,${.24*pulse})`;cx.fillRect(x+cellW*.16,y+cellH*.16,cellW*.18,cellH*.18)}
      if(z){const col=({1:'#fff0d0',2:'#e9b94f',3:'#80cf8b',4:'#75c9df',5:'#e18c9b'})[z]||'#e9b94f';
        cx.fillStyle=col+'55';cx.fillRect(x,y,cellW,cellH);cx.fillStyle=col;cx.beginPath();cx.arc(x+cellW/2,y+cellH/2,Math.max(1,u*.12),0,Math.PI*2);cx.fill()}
    }
