@@ -1201,10 +1201,13 @@ requestAnimationFrame(loop);
  <div id="v24panel">
   <h2>Settings & Audio</h2>
   <div class="vrow"><label for="v24audio">Ambient audio</label><input id="v24audio" type="checkbox" checked></div>
+  <div class="vrow"><label for="v24music">Relaxing music</label><input id="v24music" type="checkbox" checked></div>
+  <div class="vrow"><label for="v24style">Music variety</label><select id="v24style"><option value="woodland">Woodland Piano</option><option value="bells">Floating Bells</option><option value="warm">Warm Ambient</option><option value="rain">Rainy Greenhouse</option><option value="celestial">Celestial Drift</option></select></div>
+  <div class="vrow"><label for="v24musicVol">Music volume</label><input id="v24musicVol" type="range" min="0" max="100" value="32"></div>
   <div class="vrow"><label for="v24master">Master volume</label><input id="v24master" type="range" min="0" max="100" value="65"></div>
   <div class="vrow"><label for="v24amb">Woodland ambience</label><input id="v24amb" type="range" min="0" max="100" value="55"></div>
   <div class="vrow"><label for="v24fx">Colony sound effects</label><input id="v24fx" type="range" min="0" max="100" value="70"></div>
-  <p class="vsmall">A quiet natural soundscape: filtered woodland air, distant bird calls, soft leaf rustle, and subtle underground habitat ambience. Sound starts after you enable it because mobile browsers require a tap.</p>
+  <p class="vsmall">Choose a gentle original soundscape: soft piano, floating bells, warm ambient pads, rainy greenhouse, or celestial drift. Music begins after your first tap, as required by mobile browsers.</p>
   <div class="vrow"><span>Rival colony defense</span><strong id="v24rivalState">Active</strong></div>
   <p class="vsmall">Nearby rival scouts approach the nest. Your workers and soldiers can detect, pursue, and defend the entrance. Colonies without a soldier caste rely on workers.</p>
   <div class="vactions"><button id="v24close">Close</button><button class="primary" id="v24soundTest">Test sounds</button></div>
@@ -1213,18 +1216,18 @@ requestAnimationFrame(loop);
 <script id="v24-settings-rivals">
 (()=>{
  const $=id=>document.getElementById(id), modal=$('v24settings');
- const defaults={enabled:true,master:65,amb:55,fx:70};
+ const defaults={enabled:true,music:true,style:'woodland',musicVol:32,master:65,amb:55,fx:70};
  let prefs={...defaults};
  try{prefs={...prefs,...JSON.parse(localStorage.getItem('antFarmAudioPrefs')||'{}')}}catch(e){}
- let audio=null,masterGain=null,ambGain=null,fxGain=null,noiseNode=null,ambStarted=false,birdTimer=0,lastAttackNotice=0;
+ let audio=null,masterGain=null,ambGain=null,fxGain=null,musicGain=null,noiseNode=null,ambStarted=false,birdTimer=0,lastAttackNotice=0,musicTimer=0,musicStep=0,musicChord=0;
  const clamp=v=>Math.max(0,Math.min(100,Number(v)||0));
  function save(){try{localStorage.setItem('antFarmAudioPrefs',JSON.stringify(prefs))}catch(e){}}
- function sync(){ $('v24audio').checked=!!prefs.enabled;$('v24master').value=prefs.master;$('v24amb').value=prefs.amb;$('v24fx').value=prefs.fx;applyGains();save()}
+ function sync(){ $('v24audio').checked=!!prefs.enabled;$('v24music').checked=!!prefs.music;$('v24style').value=prefs.style;$('v24musicVol').value=prefs.musicVol;$('v24master').value=prefs.master;$('v24amb').value=prefs.amb;$('v24fx').value=prefs.fx;applyGains();save()}
  function initAudio(){
   if(audio)return;
   const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
-  audio=new AC();masterGain=audio.createGain();ambGain=audio.createGain();fxGain=audio.createGain();
-  ambGain.connect(masterGain);fxGain.connect(masterGain);masterGain.connect(audio.destination);
+  audio=new AC();masterGain=audio.createGain();ambGain=audio.createGain();fxGain=audio.createGain();musicGain=audio.createGain();
+  ambGain.connect(masterGain);fxGain.connect(masterGain);musicGain.connect(masterGain);masterGain.connect(audio.destination);
   // Soft, filtered noise forms the continuous outdoor air/leaf bed.
   const n=audio.createBuffer(1,audio.sampleRate*3,audio.sampleRate),d=n.getChannelData(0);
   for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*.23;
@@ -1235,9 +1238,43 @@ requestAnimationFrame(loop);
   const osc=audio.createOscillator(),og=audio.createGain(),lp=audio.createBiquadFilter();
   osc.type='sine';osc.frequency.value=48;og.gain.value=.018;lp.type='lowpass';lp.frequency.value=110;
   osc.connect(lp);lp.connect(og);og.connect(ambGain);osc.start();
-  ambStarted=true;applyGains();scheduleBirds();
+  ambStarted=true;applyGains();scheduleBirds();startMusic();
  }
- function applyGains(){if(!audio)return;const m=prefs.enabled?prefs.master/100:0;masterGain.gain.setTargetAtTime(m*.8,audio.currentTime,.12);ambGain.gain.setTargetAtTime(prefs.amb/100*.55,audio.currentTime,.2);fxGain.gain.setTargetAtTime(prefs.fx/100*.65,audio.currentTime,.08)}
+ function applyGains(){if(!audio)return;const m=prefs.enabled?prefs.master/100:0;masterGain.gain.setTargetAtTime(m*.8,audio.currentTime,.12);ambGain.gain.setTargetAtTime(prefs.amb/100*.55,audio.currentTime,.2);fxGain.gain.setTargetAtTime(prefs.fx/100*.65,audio.currentTime,.08);musicGain.gain.setTargetAtTime(prefs.music?prefs.musicVol/100*.34:0,audio.currentTime,.35)}
+ function musicNote(freq,when,duration,kind='soft'){
+  if(!audio||!musicGain)return;
+  const o=audio.createOscillator(),g=audio.createGain(),f=audio.createBiquadFilter();
+  const style=prefs.style, type=style==='bells'?'sine':style==='celestial'?'sine':style==='warm'?'triangle':'triangle';
+  o.type=type;o.frequency.setValueAtTime(freq,when);
+  if(style==='bells'){o.frequency.setValueAtTime(freq*2.01,when);o.detune.value=kind==='lead'?4:0}
+  f.type='lowpass';f.frequency.value=style==='rain'?950:style==='warm'?650:style==='bells'?2600:1500;
+  const peak=kind==='lead'?.13:.055,attack=kind==='lead'?.18:1.2;
+  g.gain.setValueAtTime(.0001,when);g.gain.exponentialRampToValueAtTime(peak,when+attack);g.gain.setTargetAtTime(.0001,when+duration*.45,duration*.28);
+  o.connect(f);f.connect(g);g.connect(musicGain);o.start(when);o.stop(when+duration+1);
+ }
+ const scales={woodland:[0,2,4,7,9,12],bells:[0,4,7,11,14,16],warm:[0,3,5,7,10,12],rain:[0,2,5,7,9,12],celestial:[0,2,4,7,9,11,14]};
+ const chords=[[0,4,7],[5,9,12],[3,7,10],[0,4,7]];
+ function startMusic(){
+  if(!audio||musicTimer||!prefs.music)return;
+  const base=prefs.style==='celestial'?220:prefs.style==='bells'?261.63:196;
+  const play=()=>{
+   if(!audio||!prefs.music||!prefs.enabled)return;
+   const now=audio.currentTime+.08,style=prefs.style,scale=scales[style]||scales.woodland;
+   if(musicStep%4===0){
+    const chord=chords[musicChord%chords.length];musicChord++;
+    chord.forEach((n,i)=>musicNote(base*Math.pow(2,(n+(style==='warm'?0:12))/12),now+i*.16,7,'pad'));
+    if(style==='rain')musicNote(base*.5,now,8,'pad');
+   }
+   const n=scale[(musicStep*3+Math.floor(Math.random()*3))%scale.length];
+   const octave=style==='bells'||style==='celestial'?2:1;
+   musicNote(base*Math.pow(2,(n+12*octave)/12),now+.25,style==='bells'?3.8:2.8,'lead');
+   if(style==='woodland'&&musicStep%2===0)musicNote(base*Math.pow(2,(scale[(musicStep+2)%scale.length]+12)/12),now+1.1,2.4,'lead');
+   musicStep++;
+  };
+  play();musicTimer=setInterval(play,styleInterval());
+ }
+ function styleInterval(){return prefs.style==='bells'?3300:prefs.style==='rain'?4200:3800}
+ function restartMusic(){if(musicTimer){clearInterval(musicTimer);musicTimer=0}musicStep=0;musicChord=0;if(audio&&prefs.music&&prefs.enabled)startMusic()}
  function chirp(){
   if(!audio||!prefs.enabled||prefs.amb===0)return;
   const t=audio.currentTime,osc=audio.createOscillator(),g=audio.createGain(),f=audio.createBiquadFilter();
@@ -1259,7 +1296,10 @@ requestAnimationFrame(loop);
  $('v24settingsBtn').addEventListener('click',()=>{modal.classList.add('open');enableAudio()});
  $('v24close').addEventListener('click',()=>modal.classList.remove('open'));
  modal.addEventListener('click',e=>{if(e.target===modal)modal.classList.remove('open')});
- $('v24audio').addEventListener('change',e=>{prefs.enabled=e.target.checked;if(prefs.enabled)enableAudio();applyGains();save()});
+ $('v24audio').addEventListener('change',e=>{prefs.enabled=e.target.checked;if(prefs.enabled)enableAudio();applyGains();if(prefs.enabled)restartMusic();save()});
+ $('v24music').addEventListener('change',e=>{prefs.music=e.target.checked;if(prefs.music)enableAudio();applyGains();restartMusic();save()});
+ $('v24style').addEventListener('change',e=>{prefs.style=e.target.value;restartMusic();save()});
+ $('v24musicVol').addEventListener('input',e=>{prefs.musicVol=clamp(e.target.value);enableAudio();applyGains();save()});
  for(const [id,key] of [['v24master','master'],['v24amb','amb'],['v24fx','fx']])$(id).addEventListener('input',e=>{prefs[key]=clamp(e.target.value);enableAudio();applyGains();save()});
  $('v24soundTest').addEventListener('click',()=>{enableAudio();chirp();effect('tap');setTimeout(()=>effect('alert'),280)});
  sync();
