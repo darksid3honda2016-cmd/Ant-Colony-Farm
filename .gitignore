@@ -1,0 +1,8 @@
+node_modules/
+pc-edition/node_modules/
+pc-edition/dist/
+pc-edition/app/index.html
+pc-edition/app/three.min.js
+PC Edition/
+*.docx
+hud-target-mockup.png

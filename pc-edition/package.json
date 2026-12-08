@@ -1,0 +1,51 @@
+{
+  "name": "ant-colony-farm",
+  "productName": "Ant Colony Farm",
+  "version": "1.0.0",
+  "description": "Ant Colony Farm - PC Edition. Build, grow and explore a living ant colony.",
+  "main": "main.js",
+  "author": "Ant Colony Farm",
+  "license": "UNLICENSED",
+  "private": true,
+  "scripts": {
+    "prepare-app": "node prepare.js",
+    "start": "node prepare.js && electron .",
+    "dist": "node prepare.js && electron-builder --win nsis portable"
+  },
+  "build": {
+    "appId": "com.antcolonyfarm.pc",
+    "productName": "Ant Colony Farm",
+    "copyright": "Ant Colony Farm",
+    "files": [
+      "main.js",
+      "app/**/*"
+    ],
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Ant Colony Farm",
+      "artifactName": "Ant Colony Farm Setup ${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "Ant Colony Farm ${version} Portable.${ext}"
+    }
+  },
+  "devDependencies": {
+    "electron": "45.6.1",
+    "electron-builder": "26.18.0",
+    "three": "0.128.0"
+  }
+}
