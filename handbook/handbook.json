@@ -1,6 +1,6 @@
 {
  "title": "Ant Farm Simulator: Keeper's Handbook",
- "version": "1.1.1",
+ "version": "1.1.2",
  "chapters": [
   {
    "id": "start",
@@ -156,6 +156,15 @@
      "p": [
       "Sugar is fuel for every ant. Protein lets the queen lay and larvae grow. Foragers bring food from the surface automatically; 🍯 Sugar and 🍗 Protein buttons top up storage by hand.",
       "Build Pantry rooms to raise storage capacity."
+     ]
+    },
+    {
+     "h": "Auto feeder (Auto mode only)",
+     "p": [
+      "With Autonomy ON, an auto feeder measures how fast your colony eats and tops up sugar and protein every few seconds to cover what foraging does not.",
+      "It keeps each store between about 30% and 55% of capacity (more for big, hungry colonies), so ants never starve and are never overfed. Food your foragers bring in can still fill storage higher.",
+      "Once the colony feeds itself for about two game-minutes without help, the feeder switches to standby (shown as 🍽 Feeder: standby). It switches back on if stores fall or start dropping.",
+      "In Manual mode there is no auto feeder: use the 🍯 Sugar and 🍗 Protein buttons."
      ]
     },
     {
