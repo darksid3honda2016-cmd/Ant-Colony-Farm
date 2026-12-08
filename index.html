@@ -2918,7 +2918,7 @@ const POOL=M.filter(x=>x.m==='manual'&&!x.sp&&!x.q2&&!['noloss','raids','mold','
 const dailyMission=()=>{let h=0;for(const ch of today())h=(h*31+ch.charCodeAt(0))>>>0;return POOL[h%POOL.length]};
 const eligible=(x,c)=>(!x.sp||x.sp===c.sci)&&(!x.q2||c.queensMax>=2);
 function context(){const qs=ants.filter(a=>a.q);run.peak=Math.max(run.peak,ants.length);
- return{sci:run.sci,ants:ants.length,days:days(),feed:run.feed,deaths:run.deaths,r:run.rooms,cap:cap(),bottom:bottomReached(),nightBorn:run.nightBorn,fungusT:run.fungusT,holdT:run.holdT,queens:qs.length,queensMax:SP.queens||1,qFull:qs.length>0&&qs.every(a=>a.hp>=.99),raids:run.raidsSurvived,moldCleared:run.mold.cleared,drought:run.drought,rtBorn:run.rtBorn,spider:run.spider||0,dug:typeof open0!=='undefined'?open0:0}}
+ return Object.assign({sci:run.sci,ants:ants.length,days:days(),feed:run.feed,deaths:run.deaths,r:run.rooms,cap:cap(),bottom:bottomReached(),nightBorn:run.nightBorn,fungusT:run.fungusT,holdT:run.holdT,queens:qs.length,queensMax:SP.queens||1,qFull:qs.length>0&&qs.every(a=>a.hp>=.99),raids:run.raidsSurvived,moldCleared:run.mold.cleared,drought:run.drought,rtBorn:run.rtBorn,spider:run.spider||0,dug:typeof open0!=='undefined'?open0:0},window.__acfExtra?window.__acfExtra():{})}
 function award(key,icon,head,name,rew,rp){if(S.ach[key])return false;S.ach[key]=Date.now();save();trophy(icon,head,name,rew);if(rp)RP(rp,head+': '+name);return true}
 function unlockFor(i){
  if(i===1&&!S.themes.includes(THEMES[1])){S.themes.push(THEMES[1]);trophy('🖼️','UNLOCKED','Tank theme: '+THEMES[1],'')}
@@ -3014,7 +3014,199 @@ setInterval(render,1000);render();
 {const h=panel.querySelector('h2');panel.classList.add('cz');h.classList.add('czH');h.setAttribute('role','button');h.tabIndex=0;h.setAttribute('aria-expanded','false');const tg=()=>{const o=panel.classList.toggle('open');h.setAttribute('aria-expanded',o)};h.addEventListener('click',tg);h.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tg()}})}
 /* mold visual */
 const baseDraw=draw;draw=function(){baseDraw();if(!run||!run.mold.on)return;try{const A=window.__antTK,t=A.tk,c=A.tc.getContext('2d'),w=A.tc.width,vw=t.w/Z,s=w/vw,ox=A.cam.x-vw/2,oy=A.cam.y-t.h/Z/2,now=performance.now()/1000;c.save();c.setTransform(s,0,0,s,-ox*s,-oy*s);c.beginPath();c.rect(t.sx,t.sy,t.sw,t.sh);c.clip();for(let i=0;i<40;i++){const hx=Math.sin(i*91.7)*43758.5,hy=Math.sin(i*17.3)*24634.6,x=t.sx+(hx-Math.floor(hx))*t.sw,y=t.sy+(hy-Math.floor(hy))*t.sh,r=2+2*Math.sin(now*.5+i);const gr=c.createRadialGradient(x,y,0,x,y,Math.max(.5,r));gr.addColorStop(0,'rgba(140,220,120,.45)');gr.addColorStop(1,'rgba(140,220,120,0)');c.fillStyle=gr;c.fillRect(x-r,y-r,r*2,r*2)}c.restore()}catch(e){}};
-window.__acf={get state(){return S},get run(){return run},get ctx(){return ctx},evaluate,trophy,reset(){S=def();save();applyCosmetics();render()}};
+window.__acf={addMissions(a){M.push(...a)},get state(){return S},get run(){return run},get ctx(){return ctx},evaluate,trophy,reset(){S=def();save();applyCosmetics();render()}};
+})();
+</script>
+<style id="edu-css">
+#eduPop{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translate(-50%,140%);z-index:180;width:min(440px,calc(100vw - 24px));background:linear-gradient(160deg,#0f3352f5,#06182cf5);border:1.5px solid #5fe3ff;border-radius:14px;box-shadow:0 0 20px #1a8cff88,0 10px 24px #000b;padding:10px 12px 10px 12px;color:#eaf6ff;font-family:system-ui;transition:transform .35s ease;cursor:pointer}
+#eduPop.show{transform:translate(-50%,0)}
+#eduPop.tip{border-color:#ffd54a;box-shadow:0 0 18px #ffd54a66,0 10px 24px #000b}
+#eduPop .k{font:900 10.5px system-ui;letter-spacing:1px;color:#5fe3ff;display:flex;justify-content:space-between;gap:8px}#eduPop.tip .k{color:#ffd54a}
+#eduPop .t{font:900 14px system-ui;margin:3px 0 2px;color:#fff}#eduPop .d{font:600 12.5px/1.45 system-ui;color:#d6ebf7}
+#eduPop .src{font:600 10px system-ui;color:#86a9c0;margin-top:5px}
+#eduInsp{position:absolute;z-index:8;right:8px;top:84px;width:min(240px,62%);background:#04142af0;border:1.5px solid #4dff5a;border-radius:11px;padding:8px 10px;color:#eaf6ff;font:600 11.5px/1.4 system-ui;box-shadow:0 0 14px #2dff4a55}
+#eduInsp[hidden]{display:none}
+#eduInsp .h{display:flex;justify-content:space-between;align-items:center;font:900 13px system-ui;color:#4dff5a;margin-bottom:4px}
+#eduInsp .h button{min-height:24px!important;padding:0 8px!important;font-size:12px!important}
+#eduInsp .row{display:flex;justify-content:space-between;gap:8px}#eduInsp .row b{color:#fff}
+#eduInsp .fact{margin-top:6px;padding-top:6px;border-top:1px solid #2a7fc055;color:#cfe6f5}
+#eduPanel .ejTop{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:8px}
+#eduPanel .rv{background:#041425;border:1px solid #1d5f93;border-radius:8px;padding:6px 8px;font:700 11px/1.35 system-ui;color:#9fc4dc;min-width:0}
+#eduPanel .rv b{color:#fff}#eduPanel .rv .w{color:#ffd54a}
+#eduPanel .ejBar{height:8px;border-radius:5px;background:#021020;border:1px solid #1d5f93;overflow:hidden;margin:4px 0 8px}#eduPanel .ejBar i{display:block;height:100%;background:linear-gradient(90deg,#1b78ff,#52e3ff)}
+#eduPanel .ejList{display:grid;gap:5px;max-height:340px;overflow:auto}
+#eduPanel .card{text-align:left;background:#041425;border:1px solid #1d4f78;border-radius:8px;padding:6px 8px}
+#eduPanel .card.lock{opacity:.55}
+#eduPanel .card .t{font:800 12px system-ui;color:#fff}#eduPanel .card .d{font:600 11px/1.4 system-ui;color:#cfe6f5;margin-top:2px}
+#eduPanel .ejBtns{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}#eduPanel .ejBtns button{flex:1;min-height:32px;font:800 11px system-ui}
+#eduPanel .quiz{background:#0a2a44;border:1.5px solid #ffd54a;border-radius:10px;padding:8px;margin-bottom:8px}
+#eduPanel .quiz .q{font:800 12.5px system-ui;color:#fff;margin-bottom:6px}#eduPanel .quiz button{display:block;width:100%;text-align:left;margin-top:4px;min-height:32px;font:700 12px system-ui;padding:4px 8px}
+#eduPanel .quiz button.ok{border-color:#4dff5a!important;background:linear-gradient(#1c6a2a,#0a3312)!important}#eduPanel .quiz button.bad{border-color:#ff5c86!important;background:linear-gradient(#6a1c2a,#33080f)!important}
+#eduPanel .srcs{font:600 10px/1.4 system-ui;color:#86a9c0;margin-top:8px}
+#eduGuide{position:fixed;inset:0;z-index:250;background:#000c;display:grid;place-items:center;padding:16px}
+#eduGuide .box{width:min(560px,100%);max-height:86vh;overflow:auto;background:linear-gradient(170deg,#0c2c4a,#04142a);border:2px solid #2f9cff;border-radius:14px;padding:14px;color:#eaf6ff;font:600 12.5px/1.5 system-ui}
+#eduGuide h3{margin:0 0 2px;font:900 18px system-ui;color:#ffd54a}#eduGuide .sci{font-style:italic;color:#9fc4dc;margin-bottom:8px}
+#eduGuide .sec{font:900 12px system-ui;color:#5fe3ff;margin:10px 0 4px;letter-spacing:.5px}
+#eduGuide ul{margin:0;padding-left:18px}#eduGuide li{margin:3px 0}
+#acfWall .guideBtn{margin-top:4px;min-height:26px;font:800 10.5px system-ui;padding:2px 8px;width:100%}
+.lcCount{display:inline-block;min-width:1.6em;margin-left:3px;padding:0 5px;border-radius:8px;background:#0a2a44;border:1px solid #2f9cff;font:900 10.5px system-ui;color:#5fe3ff;text-align:center}
+@media(prefers-reduced-motion:reduce){#eduPop{transition:none}}
+</style>
+<script id="edu-encyclopedia">
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);const KEY='acf-journal-v1';
+const SRC='Sources: AntWiki species pages (antwiki.org); Hölldobler & Wilson, The Ants (1990). Game numbers are simplified; real figures are approximate.';
+/* ---------- fact database: key -> [title, text] ---------- */
+const F={
+'Lasius niger':{egg:['Tiny eggs, constant care','Black garden ant eggs are about half a millimetre long. Workers lick them constantly to keep them clean and stop mould.'],larva:['Fed by mouth','Larvae are legless grubs. Workers feed them liquid food passed mouth-to-mouth, called trophallaxis.'],pupa:['Not really "ant eggs"','Garden ant pupae spin pale silk cocoons. The "ant eggs" sold as fish food are actually these cocoons.'],hatch:['Pale newcomers','A freshly hatched worker is pale and soft. Her exoskeleton darkens and hardens over a few days.'],caste:['All sisters','Every worker is a sterile female, and all are roughly the same size. Males only appear to mate.'],dig:['Sun-warmed nests','Garden ants dig shallow galleries under stones and paving slabs, which soak up the sun and warm the brood.'],forage:['Scent highways','Foragers lay pheromone trails from food back to the nest, and nestmates follow them in growing numbers.'],night:['Mostly day workers','Black garden ants forage mainly by day, but stay active on warm summer nights.'],danger:['Acid defence','They have no sting. They bite and spray formic acid at attackers.'],queen:['Record holder','A black garden ant queen kept in a lab lived almost 29 years, one of the longest-lived insects known.'],special:['Aphid farmers','They protect aphids from predators and "milk" them for sugary honeydew, much like farmers with cattle.'],big:['Wild colony size','Mature wild colonies usually have several thousand workers and can pass 10,000.'],nuptial:['Flying ant day','On warm, humid summer afternoons, colonies across a region release winged queens and males at the same time.']},
+'Camponotus pennsylvanicus':{egg:['Slow start','Carpenter ant colonies grow slowly. A new queen lays only a small batch of eggs in her first year.'],larva:['Big appetites','Larvae are fed insect protein and sugary liquids by nurse workers.'],pupa:['Silk cocoons','Carpenter ant pupae develop inside tan silk cocoons.'],hatch:['The first "minims"','The queen raises her first workers alone on her stored body reserves, so they come out unusually small.'],caste:['Majors and minors','Workers vary in size. Large majors guard the nest while smaller minors handle most other jobs.'],dig:['Wood carvers, not eaters','They tunnel into damp or rotting wood but do not eat it. They push out piles of sawdust-like debris called frass.'],forage:['Night shift','Most foraging happens after dark, along trails to aphids, sweet sap and dead insects.'],night:['Nocturnal workers','Black carpenter ants are among the most night-active ants in North America.'],danger:['Bite and spray','They bite hard and can squirt formic acid into the wound.'],queen:['Long reign','Carpenter ant queens can live for well over a decade.'],special:['Satellite nests','Big colonies often spread into a main nest plus several satellite nests connected by trails.'],big:['Patience required','A colony usually takes several years to reach a few thousand workers.']},
+'Solenopsis invicta':{egg:['Egg machine','A mature fire ant queen can lay more than a thousand eggs a day.'],larva:['Living stomachs','Only older larvae can digest solid food. They break it down and share the nutrients with the adult workers.'],pupa:['No cocoon','Fire ant pupae are naked, with no silk cocoon around them.'],hatch:['Fast growth','In warm weather, an egg becomes an adult worker in about a month.'],caste:['Many sizes','Workers range from tiny minims to large majors, all from the same queen.'],dig:['Mound builders','Colonies build soil domes with tunnels that can reach well over a metre deep.'],forage:['Underground roads','Foragers travel through tunnels that radiate out from the mound to reach food.'],night:['Beat the heat','In hot weather, fire ants forage at night and in the cool early morning.'],danger:['Sting and grip','A fire ant grips with its jaws and stings repeatedly. The venom raises white pustules on human skin.'],queen:['Several years','Fire ant queens live roughly six to seven years.'],special:['Living rafts','In a flood, workers link legs and bodies into a waterproof raft that carries the queen and brood to safety.'],big:['Huge colonies','Mature colonies can reach 100,000 to 250,000 workers, and some forms have many queens.']},
+'Atta cephalotes':{egg:['Born in the garden','The queen lays her eggs right inside the fungus garden that feeds the whole colony.'],larva:['Fungus only','Leafcutter larvae eat only the farmed fungus, never leaves.'],pupa:['Garden nursery','Pupae rest in the fungus garden, tended by the smallest workers.'],hatch:['Gardeners first','New workers start life inside the garden, weeding and feeding the fungus.'],caste:['Extreme castes','Leafcutters have huge size differences, from tiny gardeners to big-headed soldiers.'],dig:['Underground cities','Nests can have hundreds of chambers spread several metres deep.'],forage:['Leaf highways','Workers cut leaf pieces and carry them home along cleared trails.'],night:['Night harvest','Many leafcutter colonies forage heavily at night.'],danger:['Scissor jaws','Large soldiers have jaws strong enough to slice skin.'],queen:['Millions of eggs','A queen can live 10 to 20 years and lay millions of eggs.'],special:['Farmers, not leaf eaters','They feed leaves to a fungus, Leucoagaricus gongylophorus, and eat the fungus instead.'],big:['Superorganism','A mature colony can hold millions of workers.'],nuptial:['Fungus to go','A new queen carries a pellet of fungus in a pouch in her mouth to start her own garden.']},
+'Pogonomyrmex barbatus':{egg:['Warm-season brood','Harvester ant colonies raise most of their brood in the warm months.'],larva:['Seed diet','Larvae are fed seed material plus some insect protein.'],pupa:['Upper chambers','Pupae are kept in warm chambers near the surface.'],hatch:['Inside first','New workers spend weeks working inside before they become foragers.'],caste:['Job switchers','Workers are similar in size and change jobs as the colony needs.'],dig:['Cleared discs','Colonies clear a bare circle of ground around the nest entrance.'],forage:['Seed granaries','Foragers collect seeds and store them in underground granary chambers.'],night:['Morning workers','Harvesters forage in the morning and stop during the midday heat.'],danger:['Painful sting','Red harvester ants have one of the most painful stings among North American insects.'],queen:['Decades old','Queens can live 20 years or more.'],special:['Smart foraging','Studies by Deborah Gordon found colonies send out more foragers when foragers return quickly with food.'],big:['Steady size','Mature colonies have around 10,000 workers.']},
+'Pheidole dentata':{egg:['Modest colonies','Big-headed ant colonies are small, often a few thousand workers.'],larva:['Caste is set early','Whether a larva becomes a minor or a major depends largely on how well it is fed.'],pupa:['Two sizes','You can tell future majors apart even as pupae by their much bigger heads.'],hatch:['Minors first','The colony raises mostly minors, adding majors as it grows.'],caste:['Two castes','Pheidole have small minors and big-headed majors with powerful jaw muscles.'],dig:['Logs and soil','They nest in soil or rotting logs.'],forage:['Divide the work','Minors do most foraging, and majors are called in to crush seeds and hard prey.'],night:['Day and dusk','They forage mainly in the warmer parts of the day.'],danger:['Fire ant fighters','Majors rush to fight fire ants, a major enemy, and chop them apart.'],queen:['Little known','Queen lifespan in the wild is not well documented.'],special:['On-demand army','When scouts detect fire ants, the colony quickly recruits majors to defend.'],big:['Small but tough','Colonies stay small but are fiercely defended.']},
+'Crematogaster lineolata':{egg:['Hidden nurseries','Acrobat ants often keep brood inside rotting wood or under bark.'],larva:['Sweet diet','Larvae are fed honeydew-rich liquids and insect protein.'],pupa:['Tucked away','Pupae are kept in sheltered cavities in the nest.'],hatch:['Quick workers','New workers soon join foraging trails up trees and shrubs.'],caste:['Heart-shaped gaster','Their abdomen (gaster) is heart-shaped and can flip up over their back.'],dig:['Wood and bark','They often nest in rotting wood, under bark or in old galleries left by other insects.'],forage:['Aphid tenders','They tend aphids and scale insects for honeydew.'],night:['Busy trails','Trails can stay active into the evening.'],danger:['Venom smear','Instead of stinging, they raise the gaster and smear venom onto enemies.'],queen:['Several years','Queens live several years.'],special:['Acrobatics','The name comes from how they raise the gaster over their head when alarmed.'],big:['Mid-size colonies','Colonies range from hundreds to a few thousand workers.']},
+'Tetramorium immigrans':{egg:['Many mothers','Pavement ant colonies often have several queens, so egg-laying is fast.'],larva:['Seeds and scraps','Larvae are fed seeds, insects and human food scraps.'],pupa:['Under the slabs','Pupae are kept in warm chambers under pavement.'],hatch:['Quick turnover','Workers are produced quickly when food is plentiful.'],caste:['All similar','Workers are small and similar in size.'],dig:['Sand piles','They nest under pavement slabs and push little piles of sand up through cracks.'],forage:['Fast recruiters','When a scout finds food, many workers are recruited within minutes.'],night:['Warm pavement','They stay active when sun-warmed pavement keeps the ground warm.'],danger:['Small sting','They can sting, but it rarely bothers people.'],queen:['Several queens','Colonies often have several queens laying together.'],special:['Sidewalk wars','In spring, neighbouring colonies fight huge battles on pavements involving thousands of ants.'],big:['City dwellers','Colonies can reach tens of thousands of workers.']}};
+const GEN={nuptial:['Nuptial flight','Winged queens and males leave the nest to mate. Each new queen then sheds her wings and tries to start a colony.']};
+const ORDER_K=['egg','larva','pupa','hatch','caste','dig','forage','night','danger','queen','special','big','nuptial'];
+const keysFor=sci=>ORDER_K.filter(k=>F[sci]&&F[sci][k]||k==='nuptial');
+const fact=(sci,k)=>(F[sci]&&F[sci][k])||GEN[k];
+/* ---------- quiz questions: [question, correct, wrong, wrong, needs-fact] ---------- */
+const QZ={'Lasius niger':[['What do black garden ants "farm"?','Aphids, for honeydew','Mushrooms','Seeds','special'],['How do garden ants defend themselves?','Biting and spraying formic acid','A powerful sting','Playing dead','danger'],['The "ant eggs" sold as fish food are really…','Pupae in cocoons','Real eggs','Larvae','pupa']],
+'Camponotus pennsylvanicus':[['Do carpenter ants eat wood?','No, they only tunnel in it','Yes, it is their main food','Only when starving','dig'],['When do carpenter ants mostly forage?','At night','At noon','Only in winter','night']],
+'Solenopsis invicta':[['What do fire ants do in a flood?','Form a floating raft','Dig deeper','Abandon the queen','special'],['How many eggs a day can a mature fire ant queen lay?','Over 1,000','About 5','Exactly 100','egg']],
+'Atta cephalotes':[['What do leafcutter ants actually eat?','A fungus they grow on leaves','The leaves','Wood','special'],['What does a new leafcutter queen carry on her flight?','A pellet of fungus','A seed','A worker','nuptial']],
+'Pogonomyrmex barbatus':[['Where do harvester ants store seeds?','Underground granaries','On the surface','Inside their bodies','forage'],['When do harvesters avoid foraging?','Midday heat','Early morning','Cool days','night']],
+'Pheidole dentata':[['What are big-headed majors famous for fighting?','Fire ants','Spiders only','Birds','danger'],['How many worker castes do Pheidole have?','Two: minors and majors','One','Five','caste']],
+'Crematogaster lineolata':[['How do acrobat ants use venom?','Smear it from a raised gaster','Spray it 1 m','Inject with a long sting','danger'],['What shape is the acrobat ant gaster?','Heart-shaped','Square','Spiral','caste']],
+'Tetramorium immigrans':[['What are pavement ants known for each spring?','Sidewalk wars between colonies','Migrating south','Building tree nests','special'],['How many queens can a pavement ant colony have?','Several','Always exactly one','None','queen']]};
+let J={found:{},quiz:{},guide:{}};try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d)J=Object.assign(J,d)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(J))}catch(e){}};
+const has=(sci,k)=>!!(J.found[sci]&&J.found[sci][k]);
+const RP=(n,why)=>{try{window.__antResearch&&window.__antResearch.add(n,why)}catch(e){}};
+/* ---------- pop-up card ---------- */
+const pop=document.createElement('div');pop.id='eduPop';pop.setAttribute('role','status');pop.setAttribute('aria-live','polite');document.body.appendChild(pop);
+const q=[];let busy=false,hideT=0;
+function show(card){q.push(card);if(!busy)nextPop()}
+function nextPop(){const c=q.shift();if(!c){busy=false;return}busy=true;pop.className=c.tip?'tip':'';pop.innerHTML=`<div class="k"><span>${c.tip?'🧑‍🔬 DR. FORMICA SAYS':'📖 NEW FACT · '+c.sp}</span><span>${c.n||''}</span></div><div class="t">${c.t}</div><div class="d">${c.d}</div>${c.tip?'':`<div class="src">Added to your Species Journal · Source: AntWiki; Hölldobler &amp; Wilson (1990)</div>`}`;setTimeout(()=>pop.classList.add('show'),30);clearTimeout(hideT);hideT=setTimeout(closePop,c.tip?7000:9000)}
+function closePop(){pop.classList.remove('show');setTimeout(nextPop,450)}
+pop.addEventListener('click',()=>{clearTimeout(hideT);closePop()});
+function discover(k){if(typeof SP==='undefined')return;const sci=SP.sci,f=fact(sci,k);if(!f||has(sci,k))return;J.found[sci]=J.found[sci]||{};J.found[sci][k]=Date.now();save();
+ const n=Object.keys(J.found[sci]).length,tot=keysFor(sci).length;show({sp:SP.name,t:f[0],d:f[1],n:`${n}/${tot}`});RP(1);
+ if(n===tot&&!J.guide[sci]){J.guide[sci]=1;save();setTimeout(()=>{try{window.__acf.trophy('📚','JOURNAL COMPLETE',SP.name+' Field Guide unlocked','+20 RP')}catch(e){}RP(20)},800)}render()}
+/* ---------- per-colony event tracking ---------- */
+let st=null;
+function reset(){st={sci:SP.sci,seenEgg:0,seenLarva:0,seenPupa:0,lastAnts:ants.length,nightSeen:false,aphidT:0,seeds:0,lastSeed:null,flood:{rainT:0,on:false,done:0,t:0},nuptial:false,alates:[],tipT:{},sel:null,major:0}}
+const DL=()=>(ECO&&ECO.dayLength)||1440;
+const baseStep=step;
+step=function(dt){baseStep(dt);if(typeof SP==='undefined'||!ants.length)return;if(!st||st.sci!==SP.sci)reset();
+ for(const b of brood){if(b.st===0&&!st.seenEgg){st.seenEgg=1;discover('egg')}if(b.st===1&&!st.seenLarva){st.seenLarva=1;discover('larva')}if(b.st===2&&!st.seenPupa){st.seenPupa=1;discover('pupa')}}
+ if(ants.length>st.lastAnts&&st.seenPupa)discover('hatch');st.lastAnts=ants.length;
+ if(ants.some(a=>a.sol))discover('caste');
+ if(typeof open0!=='undefined'&&open0>=60)discover('dig');
+ if(ants.some(a=>a.carry))discover('forage');
+ if(ecoDaylight()<.05&&ants.length>4)discover('night');
+ if(spider)discover('danger');
+ if(time>DL()*.5)discover('queen');
+ if(ants.length>=60)discover('big');
+ if(SP.aphid&&R.moist>30&&ants.length>3){st.aphidT+=dt;if(st.aphidT>120)discover('special')}
+ if(SP.leaf&&(R.fungus||0)>30)discover('special');
+ if(SP.seed){const tot=foods.filter(f=>f.type===4).reduce((n,f)=>n+f.amt,0);if(st.lastSeed!==null&&tot<st.lastSeed)st.seeds+=st.lastSeed-tot;st.lastSeed=tot;if(st.seeds>8)discover('special')}
+ if(SP.sci==='Pheidole dentata'&&ants.filter(a=>a.sol).length>=5)discover('special');
+ if(SP.sci==='Camponotus pennsylvanicus'&&ants.length>=30)discover('special');
+ if(SP.sci==='Crematogaster lineolata'&&spider)discover('special');
+ if(SP.sci==='Tetramorium immigrans'&&ants.length>=40)discover('special');
+ /* flood: long heavy rain */
+ const F_=st.flood;if(ECO.weather==='Rain'&&R.moist>75){F_.rainT+=dt}else F_.rainT=Math.max(0,F_.rainT-dt);
+ if(!F_.on&&F_.rainT>90&&time-F_.t>DL()){F_.on=true;F_.t=time;F_.q=ants.filter(a=>a.q).length;
+  if(SP.sci==='Solenopsis invicta'){say('🌊 Flood! Your fire ants link together into a living raft.');discover('special')}
+  else{say('🌊 Flood! Water pours into the lower tunnels. Some brood is lost.');const lose=Math.floor(brood.length*.3);for(let i=0;i<lose;i++)brood.splice((Math.random()*brood.length)|0,1);for(const a of ants)if(!a.q&&Math.random()<.08)a.hp=0}}
+ if(F_.on&&time-F_.t>60){F_.on=false;if(ants.filter(a=>a.q).length>=F_.q)F_.done++}
+ /* nuptial flight */
+ if(!st.nuptial&&ants.length>=80&&ecoDaylight()>.4){st.nuptial=true;st.alates=[];for(let i=0;i<14;i++)st.alates.push({x:EX+(Math.random()-.5)*6,y:SURF-1,vx:(Math.random()-.5)*3,vy:-(2+Math.random()*3),t:0,q:Math.random()<.4});say('🪽 Nuptial flight! Winged queens and males are leaving to start new colonies.');discover('nuptial')}
+ if(st.alates.length){for(const a of st.alates){a.t+=dt;a.x+=a.vx*dt+Math.sin(time*3+a.y)*dt;a.y+=a.vy*dt}st.alates=st.alates.filter(a=>a.y>SURF-60&&a.t<25)}
+ /* major defence: big-headed majors near the surface during a raid */
+ if(SP.sci==='Pheidole dentata'&&ants.filter(a=>a.sol).length>=10)st.major=1;
+ tips(dt)};
+/* ---------- Dr. Formica: context tips with cooldowns ---------- */
+function tips(dt){const now=performance.now(),T=(id,ok,t,d)=>{if(!ok)return;if(now-(st.tipT[id]||0)<180000)return;st.tipT[id]=now;show({tip:1,t,d})};
+ if(!st._tc)st._tc=0;st._tc+=dt;if(st._tc<5)return;st._tc=0;
+ T('dry',R.moist<SP.m0,`Moisture is ${Math.round(R.moist)}%`,`Real ${SP.name}s prefer ${SP.m0}–${SP.m1}%. Dry nests stress brood. Tap Water Nest in Colony Care.`);
+ T('wet',R.moist>SP.m1,`Moisture is ${Math.round(R.moist)}%`,`Too wet for ${SP.name}s. Wet soil grows mould. Let it dry and stop watering for a while.`);
+ T('cold',R.temp<SP.tmin,`Nest is ${R.temp.toFixed(0)}°C`,`Below the ${SP.tmin}°C this species likes. Brood develops slowly in the cold. Try the Heat Lamp.`);
+ T('hot',R.temp>SP.tmax,`Nest is ${R.temp.toFixed(0)}°C`,`Above the ${SP.tmax}°C this species tolerates. Turn the Heat Lamp off.`);
+ T('food',R.sugar<sCap()*.15||R.protein<sCap()*.15,'Food stores are low','Queens need protein to lay eggs and workers burn sugar for energy. Add both in Colony Care.');
+ T('nurse',ants.length>15&&!zone.some(z=>z===1),'No nursery yet','Real ants keep brood in dedicated chambers with steady warmth. Paint a Nursery in a dug chamber.');
+ T('spider',!!spider&&!ants.some(a=>a.sol),'Spider on the surface','Without soldiers your foragers are easy prey. Tap the spider or build Barracks for guards.')}
+/* ---------- tap-an-ant inspector (Pan mode) ---------- */
+const wrap=$('wrap'),tc=$('tank2d');let downAt=null;
+const insp=document.createElement('div');insp.id='eduInsp';insp.hidden=true;if(wrap)wrap.appendChild(insp);
+function toCell(ev){const A=window.__antTK,t=A.tk,r=tc.getBoundingClientRect(),cw=tc.width,vw=t.w/Z,s=cw/vw,ox=A.cam.x-vw/2,oy=A.cam.y-t.h/Z/2;const px=(ev.clientX-r.left)*(tc.width/r.width),py=(ev.clientY-r.top)*(tc.height/r.height);const tx=px/s+ox,ty=py/s+oy;return{x:(tx-t.sx)/(t.sw/W),y:(ty-t.sy)/(t.sh/(H-SURF))+SURF}}
+if(tc){tc.addEventListener('pointerdown',e=>{downAt={x:e.clientX,y:e.clientY}});tc.addEventListener('pointerup',e=>{if(!downAt||tool!=='pan')return;if(Math.hypot(e.clientX-downAt.x,e.clientY-downAt.y)>8)return;const c=toCell(e);let best=null,bd=3.2;for(const a of ants){const d=Math.hypot(a.x-c.x,a.y-c.y);if(d<bd){bd=d;best=a}}if(best){if(!st)reset();st.sel=best;renderInsp()}})}
+const roleName=a=>a.q?'Queen':a.sol?(SP.sci==='Pheidole dentata'?'Major (big-headed)':'Soldier'):(a.role?a.role[0].toUpperCase()+a.role.slice(1):'Worker');
+const taskName=t=>({idle:'Resting',goforage:'Heading out to forage',haul:'Carrying food home',godig:'Walking to a dig site',digging:'Excavating soil',nurse:'Tending brood',guard:'Guarding'}[t]||t||'Resting');
+function renderInsp(){const a=st&&st.sel;if(!a||!ants.includes(a)){insp.hidden=true;if(st)st.sel=null;return}
+ const ageH=Math.round((a.age||0)/DL()*24),k=a.q?'queen':a.sol?'danger':(a.task==='digging'||a.task==='godig')?'dig':(a.carry||a.task==='goforage')?'forage':'caste',f=fact(SP.sci,k);
+ insp.innerHTML=`<div class="h"><span>${a.q?'👑':a.sol?'🛡️':'🐜'} ${roleName(a)}</span><button type="button" aria-label="Close inspector">✕</button></div>
+ <div class="row"><span>Species</span><b>${SP.name}</b></div><div class="row"><span>Doing</span><b>${taskName(a.task)}</b></div>
+ <div class="row"><span>Age</span><b>${a.q?'Colony founder':ageH+' in-game hours'}</b></div><div class="row"><span>Health</span><b>${Math.round(Math.max(0,a.hp)*100)}%</b></div>
+ ${a.carry?`<div class="row"><span>Carrying</span><b>Food</b></div>`:''}${f?`<div class="fact">💡 ${f[1]}</div>`:''}`;
+ insp.hidden=false;insp.querySelector('button').onclick=()=>{st.sel=null;insp.hidden=true}}
+setInterval(()=>{if(st&&st.sel)renderInsp()},600);
+const pz=$('panZoom');if(pz)pz.innerHTML='👆 Pan / Zoom · tap an ant';
+/* ---------- drawing: selection ring, brood stage labels, alates ---------- */
+const STG=['Egg','Larva','Pupa'];
+const baseDraw=draw;draw=function(){baseDraw();if(!st||typeof SP==='undefined')return;try{const A=window.__antTK,t=A.tk,c=A.tc.getContext('2d'),w=A.tc.width,vw=t.w/Z,s=w/vw,ox=A.cam.x-vw/2,oy=A.cam.y-t.h/Z/2,kx=t.sw/W,ky=t.sh/(H-SURF),X=x=>(t.sx+x*kx-ox)*s,Y=y=>(t.sy+(y-SURF)*ky-oy)*s,now=performance.now()/1000;
+ if(st.sel&&ants.includes(st.sel)){const a=st.sel,r=kx*s*2.6;c.save();c.strokeStyle='#4dff5a';c.lineWidth=Math.max(1.5,r*.08);c.setLineDash([r*.3,r*.2]);c.lineDashOffset=-now*20;c.beginPath();c.arc(X(a.x),Y(a.y),r,0,6.2832);c.stroke();c.restore()}
+ if(Z>=3){c.save();const fs=Math.max(9,Math.min(16,kx*s*.9));c.font=`800 ${fs}px system-ui`;c.textAlign='center';const dev=(LIFE_TXT[SP.sci]||[]);
+  for(const b of brood.slice(0,40)){const x=X((b.c%W)+.5),y=Y(((b.c/W)|0)-.3);if(x<0||y<0||x>w||y>A.tc.height)continue;const lab=STG[b.st]+(dev[b.st]?' · '+dev[b.st]:'');c.fillStyle='rgba(4,20,37,.75)';const tw=c.measureText(lab).width+8;c.fillRect(x-tw/2,y-fs,tw,fs+4);c.fillStyle='#5fe3ff';c.fillText(lab,x,y)}c.restore()}
+ if(st.alates.length){c.save();for(const a of st.alates){const x=X(a.x),y=Y(a.y),u=kx*s*(a.q?1.1:.8),fl=Math.abs(Math.sin(now*30+a.x));c.fillStyle='rgba(220,240,255,.6)';c.beginPath();c.ellipse(x-u*.2,y-u*(.3+fl*.3),u*.9,u*.28,-.4,0,6.2832);c.fill();c.fillStyle=a.q?'#3a2418':'#1a120c';c.beginPath();c.ellipse(x,y,u*.8,u*.32,0,0,6.2832);c.fill()}c.restore()}
+}catch(e){}};
+const LIFE_TXT={'Lasius niger':['~3 wk wild','~3 wk wild','~2–3 wk wild'],'Camponotus pennsylvanicus':['~3 wk wild','~3 wk wild','~3 wk wild'],'Solenopsis invicta':['~8 days wild','~10 days wild','~10 days wild'],'Atta cephalotes':['~3 wk wild','~3 wk wild','~2 wk wild'],'Pogonomyrmex barbatus':['~2 wk wild','~2–3 wk wild','~2 wk wild'],'Pheidole dentata':['~2 wk wild','~2 wk wild','~2 wk wild'],'Crematogaster lineolata':['~2–3 wk wild','~2–3 wk wild','~2 wk wild'],'Tetramorium immigrans':['~2–3 wk wild','~3 wk wild','~2 wk wild']};
+/* ---------- live lifecycle counts ---------- */
+const lcBox=[...document.querySelectorAll('#lifePanel .stage')];
+setInterval(()=>{if(typeof brood==='undefined'||!lcBox.length)return;const n=[0,1,2].map(i=>brood.filter(b=>b.st===i).length).concat([ants.filter(a=>!a.q).length,ants.filter(a=>a.q).length]);
+ lcBox.forEach((el,i)=>{let b=el.querySelector('.lcCount');if(!b){b=document.createElement('span');b.className='lcCount';el.appendChild(b)}if(b.textContent!==String(n[i]))b.textContent=n[i]})},800);
+/* ---------- biology missions ---------- */
+window.__acfExtra=()=>st&&typeof SP!=='undefined'?{aphidDays:st.aphidT/DL(),seeds:st.seeds,floods:st.flood.done,nuptial:st.nuptial?1:0,majorDef:st.major&&window.__acf.run&&window.__acf.run.raidsSurvived>0?1:0}:{aphidDays:0,seeds:0,floods:0,nuptial:0,majorDef:0};
+try{window.__acf.addMissions([
+ {id:'b-aphid',m:'any',ic:'🌿',n:'Aphid Farmer',d:'Black garden ants: keep honeydew flowing for 1 in-game day.',rp:10,sp:'Lasius niger',p:c=>[c.aphidDays,1],ok:c=>c.aphidDays>=1},
+ {id:'b-nuptial',m:'any',ic:'🪽',n:'Nuptial Flight',d:'Grow to 80 ants so winged queens and males fly out.',rp:12,p:c=>[c.nuptial?80:Math.min(79,c.ants),80],ok:c=>c.nuptial>=1},
+ {id:'b-seed',m:'any',ic:'🌾',n:'Seed Granary',d:'Red harvester ants: store 150 seeds.',rp:10,sp:'Pogonomyrmex barbatus',p:c=>[c.seeds,150],ok:c=>c.seeds>=150},
+ {id:'b-raft',m:'any',ic:'🛟',n:'Raft Survival',d:'Fire ants: survive a flood with the queen alive.',rp:12,sp:'Solenopsis invicta',p:c=>[c.floods,1],ok:c=>c.floods>=1},
+ {id:'b-major',m:'any',ic:'💪',n:'Major Defence',d:'Big-headed ants: survive a raid with 10+ majors.',rp:12,sp:'Pheidole dentata',p:c=>[c.majorDef,1],ok:c=>c.majorDef>=1}])}catch(e){}
+/* ---------- journal panel ---------- */
+const panel=document.createElement('section');panel.id='eduPanel';panel.className='panel';panel.innerHTML='<h2>Species Journal</h2><div id="eduBody"></div>';
+const ap=$('acfPanel');if(ap&&ap.parentElement)ap.parentElement.insertBefore(panel,ap);
+let quiz=null,qMsg='';
+function pickQuiz(){if(typeof SP==='undefined')return null;const list=(QZ[SP.sci]||[]).filter(x=>has(SP.sci,x[4])&&!J.quiz[SP.sci+':'+x[0]]);if(!list.length)return null;const x=list[(Math.random()*list.length)|0];const opts=[x[1],x[2],x[3]].sort(()=>Math.random()-.5);return{x,opts,ans:null}}
+function render(){const body=$('eduBody');if(!body||typeof SP==='undefined')return;const sci=SP.sci,ks=keysFor(sci),found=ks.filter(k=>has(sci,k)).length,b=SP.bio||{},L=(typeof LIFE!=='undefined'?LIFE:{})[sci];
+ const qDay=Math.floor(time/DL())+1;
+ let h=`<div class="ejTop"><div class="rv">Your colony<br><b>${ants.length} ants</b><br>Wild colony<br><b class="w">${(b.colony||'').split(/, (?=\D)/)[0]}</b></div><div class="rv">Your queen<br><b>Day ${qDay}</b><br>Real queen lifespan<br><b class="w">${L?L.ql:(b.repro||'')}</b></div></div>`;
+ h+=`<div style="font:800 12px system-ui;color:#fff">${SP.name} · ${found}/${ks.length} facts discovered</div><div class="ejBar"><i style="width:${found/ks.length*100}%"></i></div>`;
+ h+=`<div class="ejBtns"><button type="button" data-a="quiz">❓ Quiz (+3 RP)</button><button type="button" data-a="guide">📖 Field Guide</button></div>`;
+ if(quiz){h+=`<div class="quiz"><div class="q">${quiz.x[0]}</div>${quiz.opts.map((o,i)=>`<button type="button" data-q="${i}" class="${quiz.ans===null?'':o===quiz.x[1]?'ok':i===quiz.ans?'bad':''}">${o}</button>`).join('')}${quiz.ans!==null?`<div style="margin-top:6px;font:700 11.5px system-ui;color:#cfe6f5">${quiz.opts[quiz.ans]===quiz.x[1]?'✅ Correct! +3 RP':'❌ Not quite. The answer is highlighted in green.'}</div>`:''}</div>`}
+ else if(qMsg)h+=`<div class="rv" style="margin-bottom:8px">${qMsg}</div>`;
+ h+=`<div class="ejList">`+ks.map(k=>{const f=fact(sci,k);return has(sci,k)?`<div class="card"><div class="t">${f[0]}</div><div class="d">${f[1]}</div></div>`:`<div class="card lock"><div class="t">🔒 Undiscovered fact</div><div class="d">Keep playing to discover it. Hint: ${hint(k)}</div></div>`}).join('')+`</div><div class="srcs">${SRC}</div>`;
+ if(body.innerHTML!==h){const l0=body.querySelector('.ejList'),sc=l0?l0.scrollTop:0;body.innerHTML=h;const l=body.querySelector('.ejList');if(l)l.scrollTop=sc}}
+const hint=k=>({egg:'watch the queen lay',larva:'let eggs develop',pupa:'raise larvae',hatch:'raise a new worker',caste:'grow soldiers or majors',dig:'dig tunnels',forage:'let foragers bring food',night:'play through a night',danger:'face a spider',queen:'keep your queen alive half a day',special:'play to this species’ strengths',big:'reach 60 ants',nuptial:'reach 80 ants in daylight'}[k]||'keep playing');
+panel.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.a==='quiz'){quiz=pickQuiz();qMsg=quiz?'':'No quiz questions available yet. Discover more facts first, or you have answered them all for this species.';render()}
+ if(b.dataset.a==='guide')guide(SP.sci);
+ if(b.dataset.q!==undefined&&quiz&&quiz.ans===null){quiz.ans=+b.dataset.q;J.quiz[SP.sci+':'+quiz.x[0]]=1;save();if(quiz.opts[quiz.ans]===quiz.x[1])RP(3,'Quiz correct');render();setTimeout(()=>{quiz=null;render()},4000)}});
+{const h=panel.querySelector('h2');panel.classList.add('cz');h.classList.add('czH');h.setAttribute('role','button');h.tabIndex=0;h.setAttribute('aria-expanded','false');const tg=()=>{const o=panel.classList.toggle('open');h.setAttribute('aria-expanded',o)};h.addEventListener('click',tg);h.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tg()}})}
+setInterval(render,1500);
+/* ---------- field guide overlay ---------- */
+function guide(sci){const s=SPECIES.find(x=>x.sci===sci);if(!s)return;const b=s.bio||{},L=(typeof LIFE!=='undefined'?LIFE:{})[sci]||{},ks=keysFor(sci),fd=ks.filter(k=>has(sci,k)),full=!!J.guide[sci];
+ const d=document.createElement('div');d.id='eduGuide';d.innerHTML=`<div class="box" role="dialog" aria-label="${s.name} field guide"><div style="display:flex;justify-content:space-between;gap:8px"><div><h3>📖 ${s.name}</h3><div class="sci">${s.sci}</div></div><button type="button" style="min-height:32px">✕ Close</button></div>
+ <div class="sec">AT A GLANCE</div><ul><li><b>Workers:</b> ${b.w||'—'}</li><li><b>Queen:</b> ${b.qn||'—'}</li><li><b>Colour:</b> ${b.col||'—'}</li><li><b>Range:</b> ${b.range||'—'}</li><li><b>Nest:</b> ${b.nest||'—'}</li><li><b>Diet:</b> ${b.diet||'—'}</li><li><b>Colony:</b> ${b.colony||'—'}</li></ul>
+ ${full?`<div class="sec">LIFE CYCLE & BEHAVIOUR</div><ul><li><b>Development:</b> ${L.dev||'—'}</li><li><b>Worker lifespan:</b> ${L.wl||'—'}</li><li><b>Queen lifespan:</b> ${L.ql||'—'}</li><li><b>Breeding:</b> ${L.breed||'—'}</li><li><b>Work:</b> ${L.work||'—'}</li><li><b>Castes:</b> ${L.caste||'—'}</li></ul>`:`<div class="sec">🔒 FULL PROFILE</div><div>Discover all ${ks.length} journal facts to unlock the full life-cycle profile. You have ${fd.length}.</div>`}
+ <div class="sec">YOUR DISCOVERIES (${fd.length}/${ks.length})</div><ul>${fd.map(k=>`<li><b>${fact(sci,k)[0]}:</b> ${fact(sci,k)[1]}</li>`).join('')||'<li>None yet. Start a colony to discover facts.</li>'}</ul>
+ <div class="sec">HOW THE GAME MODELS IT</div><div>${s.tag||''}</div><div class="srcs" style="font:600 10.5px/1.4 system-ui;color:#86a9c0;margin-top:10px">${SRC}</div></div>`;
+ document.body.appendChild(d);const close=()=>d.remove();d.querySelector('button').onclick=close;d.addEventListener('click',e=>{if(e.target===d)close()});d.querySelector('button').focus()}
+/* field guide buttons on the start-screen badge wall */
+setInterval(()=>{const w=$('acfWall');if(!w||w.dataset.edu)return;w.dataset.edu=1;w.querySelectorAll('.sp').forEach((el,i)=>{const s=SPECIES[i];if(!s)return;const n=keysFor(s.sci).filter(k=>has(s.sci,k)).length;const b=document.createElement('button');b.type='button';b.className='guideBtn';b.textContent=`📖 Field Guide ${n}/${keysFor(s.sci).length}`;b.onclick=e=>{e.stopPropagation();guide(s.sci)};el.appendChild(b)})},800);
+window.__edu={discover,get journal(){return J},guide,reset:()=>{J={found:{},quiz:{},guide:{}};save()}};
 })();
 </script>
 </body></html>
