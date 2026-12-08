@@ -1,6 +1,6 @@
 {
  "title": "Ant Farm Simulator: Keeper's Handbook",
- "version": "1.1.2",
+ "version": "1.2.0",
  "chapters": [
   {
    "id": "start",
@@ -233,8 +233,80 @@
    ]
   },
   {
+   "id": "deep",
+   "t": "10. Going Deeper: Deep Levels",
+   "s": [
+    {
+     "h": "How a new level opens",
+     "p": [
+      "The tank never moves. When your colony is at 95% of its capacity (population vs. the room it has) and its tunnels reach the floor, the ants break through and a new layer of soil opens below the tank: same width and depth as the tank's own soil.",
+      "Auto mode: once the nest stays at capacity, the architect digs a descent shaft to the floor by itself. Manual mode: dig down to the floor yourself.",
+      "The ⛏ badge in the tank shows Capacity % and whether the floor is reached. There are 4 deep levels."
+     ]
+    },
+    {
+     "h": "Viewing the deep levels",
+     "p": [
+      "Use the ▲ Tank / ▼ 1–4 buttons on the right of the tank to jump between levels, or drag with ✋ Pan and zoom as usual. A shaft drawn through the tank stand shows where the colony broke through.",
+      "A depth ruler and a label mark each level."
+     ]
+    },
+    {
+     "h": "Deep Level 1: Root Cellar",
+     "p": [
+      "Thick roots, damp clay, fungus threads and pill bugs.",
+      "Effects: keeps soil moisture from dropping too low, and ants working there gain a little protein from fungus.",
+      "Enemies: centipedes (fast tunnel hunters) and ground beetle larvae."
+     ]
+    },
+    {
+     "h": "Deep Level 2: Glow Grotto",
+     "p": [
+      "A bioluminescent cave: glowing fungi, glowing pools, crystal pockets and water dripping from the ceilings. It is dark; only the fungi and pools give light, and ants near them glow.",
+      "Effects: drips add moisture (watch for too wet), and glowing fungus is a high-protein food.",
+      "Enemies: cave crickets (raid your pantry), pseudoscorpions (ambush in narrow tunnels) and glowing fungus gnat larvae."
+     ]
+    },
+    {
+     "h": "Deep Level 3: Ore Veins",
+     "p": [
+      "Hard rock with iron, copper and quartz veins, sparkling crystals and warmth from below.",
+      "Effects: rock digs at half speed; every crystal your ants dig out gives 2 research points.",
+      "Enemies: rove beetles (sneak in and eat brood) and army ant scouts."
+     ]
+    },
+    {
+     "h": "Deep Level 4: Underground River",
+     "p": [
+      "Wet sand, a seeping stream, drips and fossil shells.",
+      "Effects: the aquifer keeps the water tank topped up and the soil moist. Floods fill the deepest tunnels first.",
+      "Enemies: springtail swarms (harmless but slow your ants down) and predatory mites."
+     ]
+    },
+    {
+     "h": "Fighting underground",
+     "p": [
+      "Soldiers and nearby workers fight any creature they touch; species with strong defence do best. Barracks rooms nearby add damage, and in Auto mode the colony posts guards (+50% damage).",
+      "Tap a creature to scare it off. Defeated creatures are carried home as protein.",
+      "Brood kept in deep levels develops at full speed even when the tank is too hot or cold, because deep soil holds a steady temperature."
+     ]
+    },
+    {
+     "h": "Creature facts",
+     "p": [
+      "Centipedes have one pair of legs per body segment and venomous front claws (forcipules).",
+      "Cave crickets use very long antennae to find their way in the dark.",
+      "Pseudoscorpions are tiny arachnids with venom in their pincers and no tail.",
+      "Fungus gnat larvae (Arachnocampa) glow blue-green to lure prey.",
+      "Some rove beetles mimic ant scent to sneak in and eat brood.",
+      "Springtails jump with a tail-like furcula; predatory mites hunt them."
+     ]
+    }
+   ]
+  },
+  {
    "id": "goals",
-   "t": "10. Missions, Badges and Unlocks",
+   "t": "11. Missions, Badges and Unlocks",
    "s": [
     {
      "h": "Progress",
@@ -247,7 +319,7 @@
   },
   {
    "id": "species",
-   "t": "11. Species Quick Reference",
+   "t": "12. Species Quick Reference",
    "table": {
     "head": [
      "Species",
@@ -333,7 +405,7 @@
   },
   {
    "id": "saves",
-   "t": "12. Saving and Settings",
+   "t": "13. Saving and Settings",
    "s": [
     {
      "h": "Saves",

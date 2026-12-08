@@ -201,8 +201,12 @@ window.__acfQ=()=>({low:.35,mobile:.6,high:1,ultra:1.7})[window.__acfTier()];win
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 
 <script>
-let W=100,H=90,EX=50;const S=6,SURF=28,CAPW=160,cv=document.getElementById('c'),ov=document.createElement('canvas'),ctx=(ov.width=600,ov.height=540,ov.getContext('2d'));
-const g=new Uint8Array(CAPW*90),mark=new Uint8Array(CAPW*90),zone=new Uint8Array(CAPW*90),sh=new Int8Array(CAPW*90),mound=new Uint8Array(CAPW);
+let W=100,H=90,EX=50,HT=90;
+// Depth mapping: rows above HT live in the tank art; deep rows render below the tank image (same scale).
+function IY(t,y){const k=t.sh/(HT-SURF);return y<HT?t.sy+(y-SURF)*k:t.h+(y-HT)*k}
+function WY(t,iy){const k=t.sh/(HT-SURF);return iy<t.sy+t.sh?(iy-t.sy)/k+SURF:iy>=t.h?(iy-t.h)/k+HT:HT-.01}
+const S=6,SURF=28,CAPW=160,cv=document.getElementById('c'),ov=document.createElement('canvas'),ctx=(ov.width=600,ov.height=540,ov.getContext('2d'));
+const g=new Uint8Array(CAPW*340),mark=new Uint8Array(CAPW*340),zone=new Uint8Array(CAPW*340),sh=new Int8Array(CAPW*340),mound=new Uint8Array(CAPW);
 const claim=new Set();
 let ants=[],brood=[],foods=[],spider=null,time=0,speed=1,dirty=true,over=false;
 let R={sugar:30,protein:15,water:100,moist:60,lamp:false,heatMode:'auto',heatBoost:0,heatCooldown:0,temp:22,lastSpider:0,foodT:0,qT:5,toastT:0};
@@ -378,7 +382,7 @@ function ico(r,m,p){const o=new THREE.Mesh(new THREE.IcosahedronGeometry(r,0),m)
  bx(100,H-SURF,1,mat('#241609'),50,-(SURF+(H-SURF)/2),-2,sc)}
 /* soil */
 const soil=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,2),mat('#ffffff'),W*(H-SURF));sc.add(soil);soil.receiveShadow=true;
-function renderSoil(){let n=0;const t=HB.t;for(let y=SURF;y<H;y++)for(let x=0;x<W;x++,n++){const i=idx(x,y),s=sh[i];
+function renderSoil(){let n=0;const t=HB.t;for(let y=SURF;y<Math.min(H,HT);y++)for(let x=0;x<W;x++,n++){if(n>=soil.count)break;const i=idx(x,y),s=sh[i];
  if(g[i]){dm.position.set(x+.5,-(y+.5),s/72);dm.scale.set(1,1,1);col.setRGB((150+s+t[0])/255,(105+s*.7+t[1])/255,(62+s*.4+t[2])/255)}
  else{dm.position.set(x+.5,-(y+.5),0);dm.scale.set(0,0,0);col.setRGB(0,0,0)}
  dm.updateMatrix();soil.setMatrixAt(n,dm.matrix);soil.setColorAt(n,col)}
@@ -914,7 +918,7 @@ requestAnimationFrame(loop);
 
 /* MILESTONE 09: individual life simulation, pheromone communication and seasonal colony ecology */
 (()=>{
- const TRAIL=new Float32Array(CAPW*90),ALARM=new Float32Array(CAPW*90),FOODTRAIL=new Float32Array(CAPW*90);
+ const TRAIL=new Float32Array(CAPW*340),ALARM=new Float32Array(CAPW*340),FOODTRAIL=new Float32Array(CAPW*340);
  const LIFE_KEY='ant-colony-life-v1';
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
  const profile=()=>window.__antSpeciesEcology?.current||{};
@@ -1842,10 +1846,10 @@ body>h1,body>p,body>#stats,body>#v24top,body>#hb,#hb,#app #stats{display:none!im
  const wrap=$('wrap'),tc=document.createElement('canvas'),cx=tc.getContext('2d');
  tc.id='tank2d';tc.style.cssText='display:block;width:100%;height:auto;touch-action:none;position:relative;z-index:1';
  wrap.insertBefore(tc,wrap.firstChild);$('c').style.setProperty('display','none','important');
- const cam={x:TK.w/2,y:TK.h/2},kx=()=>TK.sw/W,ky=()=>TK.sh/(H-SURF);
- function setWorld(t){const a=t.sw/t.sh;W=clamp(Math.round(a*60),80,160);H=SURF+clamp(Math.round(W/a),36,62);EX=Math.round(W/2)}
+ const cam={x:TK.w/2,y:TK.h/2},kx=()=>TK.sw/W,ky=()=>TK.sh/(HT-SURF);
+ function setWorld(t){const a=t.sw/t.sh;W=clamp(Math.round(a*60),80,160);H=SURF+clamp(Math.round(W/a),36,62);HT=H;EX=Math.round(W/2)}
  /* camera: Z = zoom, cam = view centre in tank-image pixels */
- setCam=function(){Z=clamp(Z,1,16);const vw=TK.w/Z,vh=TK.h/Z;if(Z<=1.0001){cam.x=TK.w/2;cam.y=TK.h/2}cam.x=clamp(cam.x,vw/2,TK.w-vw/2);cam.y=clamp(cam.y,vh/2,TK.h-vh/2)};
+ setCam=function(){Z=clamp(Z,1,16);const vw=TK.w/Z,vh=TK.h/Z,dp=Math.max(0,(H-HT)*TK.sh/(HT-SURF))+(H>HT?TK.sh*.04:0);if(Z<=1.0001){cam.x=TK.w/2;if(!dp)cam.y=TK.h/2}cam.x=clamp(cam.x,vw/2,TK.w-vw/2);cam.y=clamp(cam.y,vh/2,TK.h+dp-vh/2)};
  function fit(){const w=Math.max(200,wrap.clientWidth),d=window.__acfTier&&window.__acfTier()==='ultra'?Math.min(3,Math.max(1.75,(devicePixelRatio||1)*1.25)):Math.min(devicePixelRatio||1,window.__acfLow?1.5:window.__acfTier&&window.__acfTier()==='mobile'?2:3);tc.width=Math.round(w*d);tc.height=Math.round(w*d*TK.h/TK.w);tc.style.aspectRatio=TK.w+'/'+TK.h;setCam()}
  new ResizeObserver(fit).observe(wrap);fit();
  function useTank(t,keep){TK=t;if(!keep)setWorld(t);Z=1;cam.x=TK.w/2;cam.y=TK.h/2;tunFor=null;fit();try{localStorage.setItem('antTankArt',TANKS.indexOf(t))}catch(e){}}
@@ -1913,14 +1917,14 @@ body>h1,body>p,body>#stats,body>#v24top,body>#hb,#hb,#app #stats{display:none!im
   const hi=HABS.indexOf(HB);
   if(TK.hab!==hi){let p=null;try{p=TANKS[+localStorage.getItem('antTankArt')]}catch(e){}useTank(p&&p.hab===hi?p:TANKS.find(t=>t.hab===hi)||TK,true)}
   const w=tc.width,h=tc.height;cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,w,h);
-  const vw=TK.w/Z,s=w/vw,ox=cam.x-vw/2,oy=cam.y-TK.h/Z/2,X=wx=>(TK.sx+wx*kx()-ox)*s,Y=wy=>(TK.sy+(wy-SURF)*ky()-oy)*s,cw=kx()*s,ch=ky()*s;
+  const vw=TK.w/Z,s=w/vw,ox=cam.x-vw/2,oy=cam.y-TK.h/Z/2,X=wx=>(TK.sx+wx*kx()-ox)*s,Y=wy=>(IY(TK,wy)-oy)*s,cw=kx()*s,ch=ky()*s;
   if(TK.img.complete&&TK.img.naturalWidth)cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality='high';cx.drawImage((window.__antHi&&window.__antHi(TK))||TK.img,-ox*s,-oy*s,TK.w*s,TK.h*s);window.__antFlora&&window.__antFlora(cx,TK,ox,oy,s);
   {const wc=Math.max(6,Math.min(Math.floor(4096/W),Math.ceil(cw)));if(wc>CS*1.3||wc<CS*.7){CS=wc;dirty=true}}
   if(dirty||tunFor!==TK){buildTunnels();dirty=false;tunFor=TK}
-  cx.imageSmoothingEnabled=true;cx.drawImage(TL,X(0),Y(SURF),W*cw,(H-SURF)*ch);
+  window.__deepBG&&H>HT&&window.__deepBG(cx,X,Y,cw,ch,s,ox,oy);cx.imageSmoothingEnabled=true;cx.drawImage(TL,0,0,TL.width,(HT-SURF)*CS,X(0),Y(SURF),W*cw,(HT-SURF)*ch);if(H>HT)cx.drawImage(TL,0,(HT-SURF)*CS,TL.width,(H-HT)*CS,X(0),Y(HT),W*cw,(H-HT)*ch);
   // Steady, localized heat-lamp illumination. No pulsing, flicker, fade animation, or full-tank tint.
   if(R.lamp){
-   const left=X(0),top=Y(SURF),soilW=W*cw,soilH=(H-SURF)*ch;
+   const left=X(0),top=Y(SURF),soilW=W*cw,soilH=(HT-SURF)*ch;
    cx.save();cx.beginPath();cx.rect(left,top,soilW,soilH);cx.clip();
    cx.globalCompositeOperation='screen';
    const lx=X(W*.5),ly=top+Math.max(2,soilH*.10),radius=Math.max(18,Math.min(soilW*.34,soilH*.58));
@@ -2030,7 +2034,7 @@ body>h1,body>p,body>#stats,body>#v24top,body>#hb,#hb,#app #stats{display:none!im
  }
  draw=function(){render()};
  /* ---------- input: dig / paint / pan / pinch ---------- */
- const toWorld=e=>{const r=tc.getBoundingClientRect(),vw=TK.w/Z,vh=TK.h/Z,ix=cam.x-vw/2+(e.clientX-r.left)/r.width*vw,iy=cam.y-vh/2+(e.clientY-r.top)/r.height*vh;return[(ix-TK.sx)/kx(),(iy-TK.sy)/ky()+SURF]};
+ const toWorld=e=>{const r=tc.getBoundingClientRect(),vw=TK.w/Z,vh=TK.h/Z,ix=cam.x-vw/2+(e.clientX-r.left)/r.width*vw,iy=cam.y-vh/2+(e.clientY-r.top)/r.height*vh;return[(ix-TK.sx)/kx(),WY(TK,iy)]};
  function paintAt(e){const[wx,wy]=toWorld(e),px=Math.floor(wx),py=Math.floor(wy);
   if(spider&&Math.abs(px-spider.x)<5&&py<=SURF+1){spider=null;say('Spider scared off!');return}
   for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++){const x=px+dx,y=py+dy;if(x<1||x>W-2||y<SURF||y>H-2)continue;const i=idx(x,y);
@@ -2057,7 +2061,7 @@ body>h1,body>p,body>#stats,body>#v24top,body>#hb,#hb,#app #stats{display:none!im
  showHabs=function(i){pk.style.gridTemplateColumns='1fr 1fr';
   pk.innerHTML=hd('Choose your tank')+TANKS.map((t,j)=>`<button data-j="${j}" style="text-align:center;padding:6px"><img src="${t.src}" alt="" style="width:100%;height:92px;object-fit:contain;filter:drop-shadow(0 3px 5px #000a)"><b style="display:block;font-size:11px;margin-top:3px">${t.name}</b><span style="display:block;font-size:9px;color:#9fc4dc;line-height:1.25;margin-top:2px">${HABS[t.hab].tag}</span></button>`).join('');
   pk.querySelectorAll('button').forEach(c=>c.onclick=()=>{const t=TANKS[+c.dataset.j];useTank(t);start(i,t.hab);useTank(t)})};
- window.__antArtIdx=()=>Math.max(0,TANKS.indexOf(TK));window.__antApplyArt=(idx,w,h)=>{const t=TANKS[idx|0];if(t)useTank(t)};
+ window.__antArtIdx=()=>Math.max(0,TANKS.indexOf(TK));window.__antApplyArt=(idx,w,h)=>{const t=TANKS[idx|0];if(t)useTank(t);if(w>0&&h>0){W=w;H=h;EX=Math.round(W/2)}};
  window.__antTK={tc,cam,get tk(){return TK}};window.__antTankArt={tanks:TANKS.length,get current(){return TK.name}};
 })();
 
@@ -2142,7 +2146,7 @@ function fx(){
     g.fillStyle='rgba(225,250,255,.85)';g.beginPath();g.arc(x,y,.7+hash(i+7)*.9,0,6.2832);g.fill()}
    const gy=((now*18)%t.h),gr=g.createLinearGradient(0,t.h-gy-14,0,t.h-gy+14);gr.addColorStop(0,'rgba(180,235,255,0)');gr.addColorStop(.5,'rgba(180,235,255,.35)');gr.addColorStop(1,'rgba(180,235,255,0)');g.fillStyle=gr;g.fillRect(0,0,t.w,t.h)},.9)}
  /* food: falls in, bounces, then sparkles */
- const ky=t.sh/(H-SURF),kx=t.sw/W,landY=t.sy-.7*ky;
+ const ky=t.sh/(HT-SURF),kx=t.sw/W,landY=t.sy-.7*ky;
  try{for(const f of foods){if(!disc[f.x])continue;if(!f._fa){f._fa=now;f._hide=true}
   const age=now-f._fa,x=t.sx+(f.x+.5)*kx,c=CC[f.type]||'#ffd98a',rr=Math.max(1.2,kx*.9);let y=landY;
   if(age<1.25){const top=t.sy-80;let a;if(age<.8){const p=age/.8;y=top+(landY-top)*p*p;a=0}else{const q=(age-.8)/.45;y=landY-Math.abs(Math.sin(q*Math.PI*1.5))*7*(1-q);a=1}
@@ -2448,7 +2452,7 @@ html,body{overflow-anchor:none}
 }
 @media(max-width:480px){
  #hudInfo .cell{padding:4px 6px}#hudInfo .cell:first-of-type{grid-column:1/-1}#hudInfo .cell:nth-of-type(2){border-left:0}#hudInfo .cell:nth-of-type(3){border-left:1px solid #2a7fc055}#hudInfo .res{font-size:11px}
- #app.v2 #brand .t{font-size:clamp(16px,5.4vw,30px)}
+ #app.v2 #brand .t{font-size:clamp(14px,4.5vw,30px)}
  #app.v2 #lifePanel .stage span{display:none}#app.v2 #lifePanel .stage svg,#app.v2 #lifePanel .stage img{width:34px}
  #app.v2 #lowRow3{grid-template-columns:1fr}
  #app.v2 #gamebar{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -2461,7 +2465,7 @@ html,body{overflow-anchor:none}
  const $=id=>document.getElementById(id),app=$('app');if(!app)return;
  const el=(t,id,cls,h)=>{const e=document.createElement(t);if(id)e.id=id;if(cls)e.className=cls;if(h!=null)e.innerHTML=h;return e};
  app.classList.add('v2');
- const bt=document.querySelector('#brand .t');if(bt)bt.innerHTML='ANT COLONY <span>FARM</span>';
+ const bt=document.querySelector('#brand .t');if(bt)bt.innerHTML='ANT FARM <span>SIMULATOR</span>';
  /* colony info strip */
  const info=el('section','hudInfo','panel','<h2>Colony Info</h2>');
  const c1=el('div',null,'cell'),c2=el('div',null,'cell'),c3=el('div',null,'cell'),c4=el('div',null,'cell');
@@ -2603,9 +2607,9 @@ html,body{overflow-anchor:none}
    if(!still&&Math.random()<dt*2.2)P.push({k:'rg',x:cxm+(Math.random()-.5)*pw*1.2,y:y1+3+Math.random()*4,l:1.1,m:1.1});
    if(!still&&Math.random()<dt*1.2){const sx=(tx0+tx1)/2+(Math.random()-.5)*(tx1-tx0);P.push({k:'gl',x:sx,y:y0+Math.random()*hgt*.8,l:.35,m:.35})}}
   /* ---- digging dust from working ants ---- */
-  if(!still)try{const kx=t.sw/W,ky=t.sh/(H-SURF);for(const an of ants){if(an.task==='digging'&&Math.random()<dt*7)P.push({k:'du',x:t.sx+an.x*kx,y:t.sy+(an.y-SURF)*ky,vx:(Math.random()-.5)*10,vy:-4-Math.random()*6,l:.6})}}catch(e){}
+  if(!still)try{const kx=t.sw/W,ky=t.sh/(HT-SURF);for(const an of ants){if(an.task==='digging'&&Math.random()<dt*7)P.push({k:'du',x:t.sx+an.x*kx,y:IY(t,an.y),vx:(Math.random()-.5)*10,vy:-4-Math.random()*6,l:.6})}}catch(e){}
   /* ---- queen crown glint ---- */
-  try{const q=ants.find(a=>a.q);if(q){const kx=t.sw/W,ky=t.sh/(H-SURF),ph=(now*.5)%1;if(ph<.18){const x=t.sx+q.x*kx,y=t.sy+(q.y-SURF)*ky-kx*2.2,r=(ph<.09?ph:.18-ph)*30;cx.save();cx.globalCompositeOperation='lighter';cx.strokeStyle='rgba(255,236,150,.9)';cx.lineWidth=.35;cx.beginPath();cx.moveTo(x-r,y);cx.lineTo(x+r,y);cx.moveTo(x,y-r);cx.lineTo(x,y+r);cx.stroke();cx.restore()}}}catch(e){}
+  try{const q=ants.find(a=>a.q);if(q){const kx=t.sw/W,ky=t.sh/(HT-SURF),ph=(now*.5)%1;if(ph<.18){const x=t.sx+q.x*kx,y=IY(t,q.y)-kx*2.2,r=(ph<.09?ph:.18-ph)*30;cx.save();cx.globalCompositeOperation='lighter';cx.strokeStyle='rgba(255,236,150,.9)';cx.lineWidth=.35;cx.beginPath();cx.moveTo(x-r,y);cx.lineTo(x+r,y);cx.moveTo(x,y-r);cx.lineTo(x,y+r);cx.stroke();cx.restore()}}}catch(e){}
   /* ---- soil moisture sheen + night grade on the soil cross-section ---- */
   try{const mo=Math.max(0,Math.min(1,((R.moist||50)-35)/55)),day=typeof ecoDaylight==='function'?ecoDaylight():1;
    cx.save();cx.beginPath();cx.rect(t.sx,t.sy,t.sw,t.sh);cx.clip();
@@ -3202,7 +3206,7 @@ function tips(dt){const now=performance.now(),T=(id,ok,t,d)=>{if(!ok)return;if(n
 /* ---------- tap-an-ant inspector (Pan mode) ---------- */
 const wrap=$('wrap'),tc=$('tank2d');let downAt=null;
 const insp=document.createElement('div');insp.id='eduInsp';insp.hidden=true;if(wrap)wrap.appendChild(insp);
-function toCell(ev){const A=window.__antTK,t=A.tk,r=tc.getBoundingClientRect(),cw=tc.width,vw=t.w/Z,s=cw/vw,ox=A.cam.x-vw/2,oy=A.cam.y-t.h/Z/2;const px=(ev.clientX-r.left)*(tc.width/r.width),py=(ev.clientY-r.top)*(tc.height/r.height);const tx=px/s+ox,ty=py/s+oy;return{x:(tx-t.sx)/(t.sw/W),y:(ty-t.sy)/(t.sh/(H-SURF))+SURF}}
+function toCell(ev){const A=window.__antTK,t=A.tk,r=tc.getBoundingClientRect(),cw=tc.width,vw=t.w/Z,s=cw/vw,ox=A.cam.x-vw/2,oy=A.cam.y-t.h/Z/2;const px=(ev.clientX-r.left)*(tc.width/r.width),py=(ev.clientY-r.top)*(tc.height/r.height);const tx=px/s+ox,ty=py/s+oy;return{x:(tx-t.sx)/(t.sw/W),y:WY(t,ty)}}
 if(tc){tc.addEventListener('pointerdown',e=>{downAt={x:e.clientX,y:e.clientY}});tc.addEventListener('pointerup',e=>{if(!downAt||tool!=='pan')return;if(Math.hypot(e.clientX-downAt.x,e.clientY-downAt.y)>8)return;const c=toCell(e);let best=null,bd=3.2;for(const a of ants){const d=Math.hypot(a.x-c.x,a.y-c.y);if(d<bd){bd=d;best=a}}if(best){if(!st)reset();st.sel=best;renderInsp()}})}
 const roleName=a=>a.q?'Queen':a.sol?(SP.sci==='Pheidole dentata'?'Major (big-headed)':'Soldier'):(a.role?a.role[0].toUpperCase()+a.role.slice(1):'Worker');
 const taskName=t=>({idle:'Resting',goforage:'Heading out to forage',haul:'Carrying food home',godig:'Walking to a dig site',digging:'Excavating soil',nurse:'Tending brood',guard:'Guarding'}[t]||t||'Resting');
@@ -3217,7 +3221,7 @@ setInterval(()=>{if(st&&st.sel)renderInsp()},600);
 const pz=$('panZoom');if(pz)pz.innerHTML='👆 Pan / Zoom · tap an ant';
 /* ---------- drawing: selection ring, brood stage labels, alates ---------- */
 const STG=['Egg','Larva','Pupa'];
-const baseDraw=draw;draw=function(){baseDraw();if(!st||typeof SP==='undefined')return;try{const A=window.__antTK,t=A.tk,c=A.tc.getContext('2d'),w=A.tc.width,vw=t.w/Z,s=w/vw,ox=A.cam.x-vw/2,oy=A.cam.y-t.h/Z/2,kx=t.sw/W,ky=t.sh/(H-SURF),X=x=>(t.sx+x*kx-ox)*s,Y=y=>(t.sy+(y-SURF)*ky-oy)*s,now=performance.now()/1000;
+const baseDraw=draw;draw=function(){baseDraw();if(!st||typeof SP==='undefined')return;try{const A=window.__antTK,t=A.tk,c=A.tc.getContext('2d'),w=A.tc.width,vw=t.w/Z,s=w/vw,ox=A.cam.x-vw/2,oy=A.cam.y-t.h/Z/2,kx=t.sw/W,ky=t.sh/(HT-SURF),X=x=>(t.sx+x*kx-ox)*s,Y=y=>(IY(t,y)-oy)*s,now=performance.now()/1000;
  if(st.sel&&ants.includes(st.sel)){const a=st.sel,r=kx*s*2.6;c.save();c.strokeStyle='#4dff5a';c.lineWidth=Math.max(1.5,r*.08);c.setLineDash([r*.3,r*.2]);c.lineDashOffset=-now*20;c.beginPath();c.arc(X(a.x),Y(a.y),r,0,6.2832);c.stroke();c.restore()}
  if(Z>=3&&!window.__trNoLabels){c.save();const fs=Math.max(9,Math.min(16,kx*s*.9));c.font=`800 ${fs}px system-ui`;c.textAlign='center';const dev=(LIFE_TXT[SP.sci]||[]);
   const used=[];for(const b of brood.slice(0,60)){const x=X((b.c%W)+.5),y=Y(((b.c/W)|0)-.3);if(x<0||y<0||x>w||y>A.tc.height)continue;const lab=STG[b.st]+(dev[b.st]?' · '+dev[b.st]:'');const tw=c.measureText(lab).width+8;if(used.some(u=>Math.abs(u[0]-x)<(u[2]+tw)/2&&Math.abs(u[1]-y)<fs+6))continue;used.push([x,y,tw]);c.fillStyle='rgba(4,20,37,.75)';c.fillRect(x-tw/2,y-fs,tw,fs+4);c.fillStyle='#5fe3ff';c.fillText(lab,x,y)}c.restore()}
@@ -3468,7 +3472,7 @@ setInterval(()=>{const ac=ctx();if(!ac||typeof ants==='undefined'||!ants.length)
 <script id="opts">
 (()=>{
 'use strict';
-const $=id=>document.getElementById(id);const KEY='acf-settings';const VERSION='1.1.2';
+const $=id=>document.getElementById(id);const KEY='acf-settings';const VERSION='1.2.0';
 const DEF={perf:'high',text:'1',cb:false,diff:'normal',cocoon:false,decor:{},owned:{},weekly:{wk:'',done:{}}};
 let O=Object.assign({},DEF);try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d)O=Object.assign({},DEF,d,{decor:Object.assign({},d.decor),owned:Object.assign({},d.owned),weekly:Object.assign({wk:'',done:{}},d.weekly)})}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(O))}catch(e){}};
@@ -3619,7 +3623,7 @@ const _s=step;step=function(dt){_s(dt);if(typeof R==='undefined'||!R||!SP)return
 const _st=typeof start==='function'?start:null;if(_st)start=function(){const r=_st.apply(this,arguments);misting=false;refilling=false;sync();return r};
 window.__mist={state:()=>({mode,misting,refilling,water:R.water,moist:R.moist,band:band()}),setMode:m=>{mode=m;sync()}};
 })();</script>
-<script id="acf-handbook">(()=>{const HB={"title": "Ant Farm Simulator: Keeper's Handbook", "version": "1.1.2", "chapters": [{"id": "start", "t": "1. Getting Started", "s": [{"h": "Your first minute", "p": ["Pick a species on the start screen. Beginners should start with the Black garden ant: it tolerates a wide moisture range (30–85%) and cool rooms.", "The tank shows the surface (food, weather, spiders) and a cross-section of the soil where your colony lives. Pinch, scroll or use Tank Camera to zoom."]}, {"h": "Auto or Manual", "p": ["With Autonomy ON (Auto mode) the ants plan their own nest, the water tank refills itself below 20%, and the mister holds soil moisture in your species' range.", "Turn Autonomy OFF within the first in-game minute to play Manual. Manual runs earn Manual badges and unlocks, but you run the water, mist, heat and food yourself.", "Tip: the game remembers if a run ever used Auto, so switching back and forth will not earn Manual badges."]}, {"h": "Reading Colony Info", "p": ["Each stat bar turns amber (warning) or red (critical) when it leaves the safe range for your species. Red on sugar, moisture or temperature means ants are losing health right now."]}]}, {"id": "queen", "t": "2. Keeping the Queen Alive Longer", "s": [{"h": "Why queens die", "p": ["The colony ends when the last queen dies. A queen loses health fast when any of these happen:", "• Sugar reaches 0.", "• Soil moisture falls below 8%.", "• Temperature rises more than 6°C above the species maximum, or falls more than 10°C below the minimum.", "• Manual mode only: soil moisture stays above the species maximum (over-watering). The wetter it gets, the faster the damage, up to 3× faster. Queens lose health at half the workers' rate."]}, {"h": "Feed her first", "p": ["A queen eats about 3× more sugar than a worker and also burns protein. Keep sugar above a quarter of storage at all times.", "She lays only when sugar is at least 3 and protein at least 2, and when there is room in the colony. Protein is the brake on growth: no protein, no eggs."]}, {"h": "Keep her room stable", "p": ["Auto mode does this for you: at the start, workers dig a shaft to a deep royal chamber on the side away from the entrance, mark it as the Nursery, and the queen settles there. If a new entrance is ever dug close to her, she moves to a safer chamber. In Manual mode you choose where her chamber goes.", "Build a Nursery in a deep chamber away from the entrance. The queen lays there, and steady deep soil buffers heat swings.", "Spiders hunt on the surface only. Queens stay underground and are never caught by spiders, so a deep nest is the safest nest."]}, {"h": "Old age", "p": ["Queens age. Late in life her fertility drops (to as little as 25%) and her health slowly declines. Harvester queens live longest, then Black garden ants, then Leafcutters; most other species are shorter-lived.", "To keep the line going after an old queen, grow the colony to maturity: mature colonies raise new queens (gynes) for a nuptial flight, and some species can bud off satellite nests."]}, {"h": "Queen checklist", "p": ["✔ Sugar never at 0.", "✔ Protein topped up so she keeps laying.", "✔ Temperature inside the species range (use the heat lamp or Auto heat).", "✔ Moisture inside the range: mist small amounts, never flood.", "✔ Nursery deep in the nest."]}]}, {"id": "brood", "t": "3. Eggs, Larvae and Pupae", "s": [{"h": "Development", "p": ["Brood moves egg → larva → pupa → new worker. Base stage lengths are 15, 30 and 20 time units, scaled by species (army and pavement ants are fast; bullet and carpenter ants are slow)."]}, {"h": "What speeds or stalls it", "p": ["• Temperature in range: full speed. Slightly cold: 70%. Very cold (6°C+ under the minimum): 30%. Too hot: 50%.", "• Moisture outside the species range halves brood speed.", "• Larvae eat protein. With protein at 0, larvae stop growing completely.", "• Nurse workers speed up brood care but also use protein."]}]}, {"id": "water", "t": "4. Water, Moisture and Misting", "s": [{"h": "The water tank", "p": ["The tank feeds the soil. Soil dries slowly on its own, faster above 28°C. Rain adds moisture gradually.", "Auto mode: the tank refills itself whenever it drops below 20%. Manual mode: use 🚰 Refill tank yourself."]}, {"h": "The mister", "p": ["🌫 Mist: AUTO starts misting when moisture falls below your species' minimum and stops at the ideal value (about the middle of the range). It never mists if the soil is already too wet.", "🌫 Mist: MANUAL shows a Mist +3% button. Each tap uses 2 water and adds 3% moisture. Hold your pointer over it to see the target range.", "💧 Water nest is a big splash (+20% moisture for 10 water). Use it only in emergencies; it easily overshoots the range for dry-soil species."]}, {"h": "Golden rule", "p": ["Mist little and often. Over-watering hurts ants in Manual mode, and dry-soil species (harvester and honeypot ants) have low maximums."]}]}, {"id": "heat", "t": "5. Temperature and the Heat Lamp", "p_note": "", "s": [{"h": "How heat works", "p": ["Room temperature follows the day: cooler at night, warmer at midday, shifted by weather. The heat lamp adds about +6°C, warming up gradually.", "Auto heat switches the lamp on when the tank gets within 0.75°C of your species' minimum and off again 2°C higher, so it does not flicker."]}, {"h": "Tips", "p": ["Tropical species (leafcutter, army, weaver, bullet ants) need at least 22°C; keep Auto heat on overnight.", "Desert harvesters want 25–40°C. Winter-hardy pavement ants are happy from 14°C.", "Heat also dries the soil faster, so watch moisture when the lamp is on."]}]}, {"id": "food", "t": "6. Food and Foraging", "s": [{"h": "Sugar and protein", "p": ["Sugar is fuel for every ant. Protein lets the queen lay and larvae grow. Foragers bring food from the surface automatically; 🍯 Sugar and 🍗 Protein buttons top up storage by hand.", "Build Pantry rooms to raise storage capacity."]}, {"h": "Auto feeder (Auto mode only)", "p": ["With Autonomy ON, an auto feeder measures how fast your colony eats and tops up sugar and protein every few seconds to cover what foraging does not.", "It keeps each store between about 30% and 55% of capacity (more for big, hungry colonies), so ants never starve and are never overfed. Food your foragers bring in can still fill storage higher.", "Once the colony feeds itself for about two game-minutes without help, the feeder switches to standby (shown as 🍽 Feeder: standby). It switches back on if stores fall or start dropping.", "In Manual mode there is no auto feeder: use the 🍯 Sugar and 🍗 Protein buttons."]}, {"h": "Species specials", "p": ["Black garden and honeypot ants farm aphids for a steady sugar trickle while moisture is above 30%.", "Leafcutters carry leaves to grow fungus, which they eat. Fungus dies if moisture falls below 25%, so leafcutters must stay damp.", "Harvesters collect and store seeds in granaries."]}]}, {"id": "threats", "t": "7. Threats: Spiders, Weather, Floods", "s": [{"h": "Spiders", "p": ["Spiders walk across the surface and pick off workers outside the nest. Zodarion spiders are specialist ant hunters and are 40% deadlier.", "Tap a spider to scare it away. Soldiers and nearby workers fight back; species with high defense (bullet, harvester, army ants) lose far fewer ants. Barracks rooms with guards wear spiders down.", "Spiders cannot appear again for a while after one has visited."]}, {"h": "Weather and floods", "p": ["Weather changes every few in-game hours. Rain adds moisture, heat waves dry the nest, storms can flood low tunnels.", "During rain, watch moisture for wet-sensitive species and switch the mister to AUTO."]}]}, {"id": "build", "t": "8. Building the Nest", "s": [{"h": "Colony Tools", "p": ["⛏ Dig: drag across soil to mark tunnels; workers excavate them.", "🥚 Nursery: paint inside dug chambers. The queen lays here.", "🍯 Pantry: storage rooms that raise food capacity.", "🧹 Erase: remove markings. ✋ Pan: move the camera and tap ants to inspect them."]}, {"h": "Good layout", "p": ["Entrance → short main shaft → nursery deep and central → pantries near the shaft. Leave room to grow: the colony can only hold as many ants as its open space allows."]}]}, {"id": "growth", "t": "9. Growing and Maturing", "s": [{"h": "Life cycle", "p": ["Workers age and eventually die of old age, so a colony must keep breeding just to stay the same size. Hungry or exhausted workers lose health too.", "At maturity the colony raises winged males and new queens for a nuptial flight. Some species bud: workers and brood leave to found a satellite nest when food is plentiful."]}]}, {"id": "goals", "t": "10. Missions, Badges and Unlocks", "s": [{"h": "Progress", "p": ["Missions & Achievements lists milestones (Surviving, Thriving at 100 ants and more), missions, a daily challenge and unlocks. Separate Auto-mode missions exist, and Manual badges are only awarded to true Manual runs.", "Discovering species facts fills your Species Journal and unlocks each species' full Field Guide profile."]}]}, {"id": "species", "t": "11. Species Quick Reference", "table": {"head": ["Species", "Temp °C", "Moisture %", "Notes"], "rows": [["Black garden ant (Lasius niger)", "16–30", "30–85", "Best for beginners. Aphid sugar."], ["Black carpenter ant (Camponotus pennsylvanicus)", "18–30", "45–90", "Big, tough, slow breeder."], ["Red imported fire ant (Solenopsis invicta)", "20–36", "30–85", "Fast and hungry."], ["Leafcutter ant (Atta cephalotes)", "22–30", "50–95", "Fungus farmer. Keep warm and damp."], ["Red harvester ant (Pogonomyrmex barbatus)", "25–40", "10–60", "Desert. Easy to over-water. Long-lived queen."], ["Big-headed ant (Pheidole dentata)", "20–34", "25–80", "Fast growth, soldier majors."], ["Acrobat ant (Crematogaster lineolata)", "18–32", "35–85", "Defensive, sweet tooth."], ["Pavement ant (Tetramorium immigrans)", "14–30", "25–80", "Tolerates cold. Several queens."], ["Honeypot ant (Myrmecocystus mexicanus)", "22–38", "15–60", "Dry-soil. Stores sugar in repletes."], ["Army ant (Eciton burchellii)", "22–32", "55–95", "Fast breeder. Tropical and wet."], ["Weaver ant (Oecophylla smaragdina)", "22–34", "55–90", "Tropical. Humid air needed."], ["Bullet ant (Paraponera clavata)", "22–32", "60–95", "Expert. Slow breeding, superb defense."]]}}, {"id": "saves", "t": "12. Saving and Settings", "s": [{"h": "Saves", "p": ["The game saves automatically in your browser or PC app. Use Backup to copy a save code (ACF2…) and restore it on another device.", "Settings: difficulty, graphics quality and text size. Low graphics helps older phones."]}, {"h": "Graphics quality", "p": ["The PC app (installer or portable .exe) runs Ultra graphics: sharper supersampled rendering, more condensation, mist and dust particles, longer scent trails, extra heat shimmer and fungus detail, and macro depth-of-field from 190% zoom.", "Desktop browsers run High. Phones and tablets run a lighter Mobile tier (fewer particles, no trails or zoom blur) to stay smooth and save battery.", "Turning on battery saver in Settings drops any device to Low."]}]}]};
+<script id="acf-handbook">(()=>{const HB={"title": "Ant Farm Simulator: Keeper's Handbook", "version": "1.2.0", "chapters": [{"id": "start", "t": "1. Getting Started", "s": [{"h": "Your first minute", "p": ["Pick a species on the start screen. Beginners should start with the Black garden ant: it tolerates a wide moisture range (30–85%) and cool rooms.", "The tank shows the surface (food, weather, spiders) and a cross-section of the soil where your colony lives. Pinch, scroll or use Tank Camera to zoom."]}, {"h": "Auto or Manual", "p": ["With Autonomy ON (Auto mode) the ants plan their own nest, the water tank refills itself below 20%, and the mister holds soil moisture in your species' range.", "Turn Autonomy OFF within the first in-game minute to play Manual. Manual runs earn Manual badges and unlocks, but you run the water, mist, heat and food yourself.", "Tip: the game remembers if a run ever used Auto, so switching back and forth will not earn Manual badges."]}, {"h": "Reading Colony Info", "p": ["Each stat bar turns amber (warning) or red (critical) when it leaves the safe range for your species. Red on sugar, moisture or temperature means ants are losing health right now."]}]}, {"id": "queen", "t": "2. Keeping the Queen Alive Longer", "s": [{"h": "Why queens die", "p": ["The colony ends when the last queen dies. A queen loses health fast when any of these happen:", "• Sugar reaches 0.", "• Soil moisture falls below 8%.", "• Temperature rises more than 6°C above the species maximum, or falls more than 10°C below the minimum.", "• Manual mode only: soil moisture stays above the species maximum (over-watering). The wetter it gets, the faster the damage, up to 3× faster. Queens lose health at half the workers' rate."]}, {"h": "Feed her first", "p": ["A queen eats about 3× more sugar than a worker and also burns protein. Keep sugar above a quarter of storage at all times.", "She lays only when sugar is at least 3 and protein at least 2, and when there is room in the colony. Protein is the brake on growth: no protein, no eggs."]}, {"h": "Keep her room stable", "p": ["Auto mode does this for you: at the start, workers dig a shaft to a deep royal chamber on the side away from the entrance, mark it as the Nursery, and the queen settles there. If a new entrance is ever dug close to her, she moves to a safer chamber. In Manual mode you choose where her chamber goes.", "Build a Nursery in a deep chamber away from the entrance. The queen lays there, and steady deep soil buffers heat swings.", "Spiders hunt on the surface only. Queens stay underground and are never caught by spiders, so a deep nest is the safest nest."]}, {"h": "Old age", "p": ["Queens age. Late in life her fertility drops (to as little as 25%) and her health slowly declines. Harvester queens live longest, then Black garden ants, then Leafcutters; most other species are shorter-lived.", "To keep the line going after an old queen, grow the colony to maturity: mature colonies raise new queens (gynes) for a nuptial flight, and some species can bud off satellite nests."]}, {"h": "Queen checklist", "p": ["✔ Sugar never at 0.", "✔ Protein topped up so she keeps laying.", "✔ Temperature inside the species range (use the heat lamp or Auto heat).", "✔ Moisture inside the range: mist small amounts, never flood.", "✔ Nursery deep in the nest."]}]}, {"id": "brood", "t": "3. Eggs, Larvae and Pupae", "s": [{"h": "Development", "p": ["Brood moves egg → larva → pupa → new worker. Base stage lengths are 15, 30 and 20 time units, scaled by species (army and pavement ants are fast; bullet and carpenter ants are slow)."]}, {"h": "What speeds or stalls it", "p": ["• Temperature in range: full speed. Slightly cold: 70%. Very cold (6°C+ under the minimum): 30%. Too hot: 50%.", "• Moisture outside the species range halves brood speed.", "• Larvae eat protein. With protein at 0, larvae stop growing completely.", "• Nurse workers speed up brood care but also use protein."]}]}, {"id": "water", "t": "4. Water, Moisture and Misting", "s": [{"h": "The water tank", "p": ["The tank feeds the soil. Soil dries slowly on its own, faster above 28°C. Rain adds moisture gradually.", "Auto mode: the tank refills itself whenever it drops below 20%. Manual mode: use 🚰 Refill tank yourself."]}, {"h": "The mister", "p": ["🌫 Mist: AUTO starts misting when moisture falls below your species' minimum and stops at the ideal value (about the middle of the range). It never mists if the soil is already too wet.", "🌫 Mist: MANUAL shows a Mist +3% button. Each tap uses 2 water and adds 3% moisture. Hold your pointer over it to see the target range.", "💧 Water nest is a big splash (+20% moisture for 10 water). Use it only in emergencies; it easily overshoots the range for dry-soil species."]}, {"h": "Golden rule", "p": ["Mist little and often. Over-watering hurts ants in Manual mode, and dry-soil species (harvester and honeypot ants) have low maximums."]}]}, {"id": "heat", "t": "5. Temperature and the Heat Lamp", "p_note": "", "s": [{"h": "How heat works", "p": ["Room temperature follows the day: cooler at night, warmer at midday, shifted by weather. The heat lamp adds about +6°C, warming up gradually.", "Auto heat switches the lamp on when the tank gets within 0.75°C of your species' minimum and off again 2°C higher, so it does not flicker."]}, {"h": "Tips", "p": ["Tropical species (leafcutter, army, weaver, bullet ants) need at least 22°C; keep Auto heat on overnight.", "Desert harvesters want 25–40°C. Winter-hardy pavement ants are happy from 14°C.", "Heat also dries the soil faster, so watch moisture when the lamp is on."]}]}, {"id": "food", "t": "6. Food and Foraging", "s": [{"h": "Sugar and protein", "p": ["Sugar is fuel for every ant. Protein lets the queen lay and larvae grow. Foragers bring food from the surface automatically; 🍯 Sugar and 🍗 Protein buttons top up storage by hand.", "Build Pantry rooms to raise storage capacity."]}, {"h": "Auto feeder (Auto mode only)", "p": ["With Autonomy ON, an auto feeder measures how fast your colony eats and tops up sugar and protein every few seconds to cover what foraging does not.", "It keeps each store between about 30% and 55% of capacity (more for big, hungry colonies), so ants never starve and are never overfed. Food your foragers bring in can still fill storage higher.", "Once the colony feeds itself for about two game-minutes without help, the feeder switches to standby (shown as 🍽 Feeder: standby). It switches back on if stores fall or start dropping.", "In Manual mode there is no auto feeder: use the 🍯 Sugar and 🍗 Protein buttons."]}, {"h": "Species specials", "p": ["Black garden and honeypot ants farm aphids for a steady sugar trickle while moisture is above 30%.", "Leafcutters carry leaves to grow fungus, which they eat. Fungus dies if moisture falls below 25%, so leafcutters must stay damp.", "Harvesters collect and store seeds in granaries."]}]}, {"id": "threats", "t": "7. Threats: Spiders, Weather, Floods", "s": [{"h": "Spiders", "p": ["Spiders walk across the surface and pick off workers outside the nest. Zodarion spiders are specialist ant hunters and are 40% deadlier.", "Tap a spider to scare it away. Soldiers and nearby workers fight back; species with high defense (bullet, harvester, army ants) lose far fewer ants. Barracks rooms with guards wear spiders down.", "Spiders cannot appear again for a while after one has visited."]}, {"h": "Weather and floods", "p": ["Weather changes every few in-game hours. Rain adds moisture, heat waves dry the nest, storms can flood low tunnels.", "During rain, watch moisture for wet-sensitive species and switch the mister to AUTO."]}]}, {"id": "build", "t": "8. Building the Nest", "s": [{"h": "Colony Tools", "p": ["⛏ Dig: drag across soil to mark tunnels; workers excavate them.", "🥚 Nursery: paint inside dug chambers. The queen lays here.", "🍯 Pantry: storage rooms that raise food capacity.", "🧹 Erase: remove markings. ✋ Pan: move the camera and tap ants to inspect them."]}, {"h": "Good layout", "p": ["Entrance → short main shaft → nursery deep and central → pantries near the shaft. Leave room to grow: the colony can only hold as many ants as its open space allows."]}]}, {"id": "growth", "t": "9. Growing and Maturing", "s": [{"h": "Life cycle", "p": ["Workers age and eventually die of old age, so a colony must keep breeding just to stay the same size. Hungry or exhausted workers lose health too.", "At maturity the colony raises winged males and new queens for a nuptial flight. Some species bud: workers and brood leave to found a satellite nest when food is plentiful."]}]}, {"id": "deep", "t": "10. Going Deeper: Deep Levels", "s": [{"h": "How a new level opens", "p": ["The tank never moves. When your colony is at 95% of its capacity (population vs. the room it has) and its tunnels reach the floor, the ants break through and a new layer of soil opens below the tank: same width and depth as the tank's own soil.", "Auto mode: once the nest stays at capacity, the architect digs a descent shaft to the floor by itself. Manual mode: dig down to the floor yourself.", "The ⛏ badge in the tank shows Capacity % and whether the floor is reached. There are 4 deep levels."]}, {"h": "Viewing the deep levels", "p": ["Use the ▲ Tank / ▼ 1–4 buttons on the right of the tank to jump between levels, or drag with ✋ Pan and zoom as usual. A shaft drawn through the tank stand shows where the colony broke through.", "A depth ruler and a label mark each level."]}, {"h": "Deep Level 1: Root Cellar", "p": ["Thick roots, damp clay, fungus threads and pill bugs.", "Effects: keeps soil moisture from dropping too low, and ants working there gain a little protein from fungus.", "Enemies: centipedes (fast tunnel hunters) and ground beetle larvae."]}, {"h": "Deep Level 2: Glow Grotto", "p": ["A bioluminescent cave: glowing fungi, glowing pools, crystal pockets and water dripping from the ceilings. It is dark; only the fungi and pools give light, and ants near them glow.", "Effects: drips add moisture (watch for too wet), and glowing fungus is a high-protein food.", "Enemies: cave crickets (raid your pantry), pseudoscorpions (ambush in narrow tunnels) and glowing fungus gnat larvae."]}, {"h": "Deep Level 3: Ore Veins", "p": ["Hard rock with iron, copper and quartz veins, sparkling crystals and warmth from below.", "Effects: rock digs at half speed; every crystal your ants dig out gives 2 research points.", "Enemies: rove beetles (sneak in and eat brood) and army ant scouts."]}, {"h": "Deep Level 4: Underground River", "p": ["Wet sand, a seeping stream, drips and fossil shells.", "Effects: the aquifer keeps the water tank topped up and the soil moist. Floods fill the deepest tunnels first.", "Enemies: springtail swarms (harmless but slow your ants down) and predatory mites."]}, {"h": "Fighting underground", "p": ["Soldiers and nearby workers fight any creature they touch; species with strong defence do best. Barracks rooms nearby add damage, and in Auto mode the colony posts guards (+50% damage).", "Tap a creature to scare it off. Defeated creatures are carried home as protein.", "Brood kept in deep levels develops at full speed even when the tank is too hot or cold, because deep soil holds a steady temperature."]}, {"h": "Creature facts", "p": ["Centipedes have one pair of legs per body segment and venomous front claws (forcipules).", "Cave crickets use very long antennae to find their way in the dark.", "Pseudoscorpions are tiny arachnids with venom in their pincers and no tail.", "Fungus gnat larvae (Arachnocampa) glow blue-green to lure prey.", "Some rove beetles mimic ant scent to sneak in and eat brood.", "Springtails jump with a tail-like furcula; predatory mites hunt them."]}]}, {"id": "goals", "t": "11. Missions, Badges and Unlocks", "s": [{"h": "Progress", "p": ["Missions & Achievements lists milestones (Surviving, Thriving at 100 ants and more), missions, a daily challenge and unlocks. Separate Auto-mode missions exist, and Manual badges are only awarded to true Manual runs.", "Discovering species facts fills your Species Journal and unlocks each species' full Field Guide profile."]}]}, {"id": "species", "t": "12. Species Quick Reference", "table": {"head": ["Species", "Temp °C", "Moisture %", "Notes"], "rows": [["Black garden ant (Lasius niger)", "16–30", "30–85", "Best for beginners. Aphid sugar."], ["Black carpenter ant (Camponotus pennsylvanicus)", "18–30", "45–90", "Big, tough, slow breeder."], ["Red imported fire ant (Solenopsis invicta)", "20–36", "30–85", "Fast and hungry."], ["Leafcutter ant (Atta cephalotes)", "22–30", "50–95", "Fungus farmer. Keep warm and damp."], ["Red harvester ant (Pogonomyrmex barbatus)", "25–40", "10–60", "Desert. Easy to over-water. Long-lived queen."], ["Big-headed ant (Pheidole dentata)", "20–34", "25–80", "Fast growth, soldier majors."], ["Acrobat ant (Crematogaster lineolata)", "18–32", "35–85", "Defensive, sweet tooth."], ["Pavement ant (Tetramorium immigrans)", "14–30", "25–80", "Tolerates cold. Several queens."], ["Honeypot ant (Myrmecocystus mexicanus)", "22–38", "15–60", "Dry-soil. Stores sugar in repletes."], ["Army ant (Eciton burchellii)", "22–32", "55–95", "Fast breeder. Tropical and wet."], ["Weaver ant (Oecophylla smaragdina)", "22–34", "55–90", "Tropical. Humid air needed."], ["Bullet ant (Paraponera clavata)", "22–32", "60–95", "Expert. Slow breeding, superb defense."]]}}, {"id": "saves", "t": "13. Saving and Settings", "s": [{"h": "Saves", "p": ["The game saves automatically in your browser or PC app. Use Backup to copy a save code (ACF2…) and restore it on another device.", "Settings: difficulty, graphics quality and text size. Low graphics helps older phones."]}, {"h": "Graphics quality", "p": ["The PC app (installer or portable .exe) runs Ultra graphics: sharper supersampled rendering, more condensation, mist and dust particles, longer scent trails, extra heat shimmer and fungus detail, and macro depth-of-field from 190% zoom.", "Desktop browsers run High. Phones and tablets run a lighter Mobile tier (fewer particles, no trails or zoom blur) to stay smooth and save battery.", "Turning on battery saver in Settings drops any device to Low."]}]}]};
 const esc=t=>String(t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 const css=document.createElement('style');css.textContent=`#hbBtn{margin:6px auto 0;display:block;min-height:34px}
 #hbOv{position:fixed;inset:0;z-index:260;background:#000c;display:grid;place-items:center;padding:12px}
@@ -3683,8 +3687,8 @@ window.__royal={get pos(){return royal}};
 const low=()=>!!window.__acfLow||(window.__acfTier&&window.__acfTier()==='mobile'),Q=()=>window.__acfQ?window.__acfQ():1,ULTRA=()=>window.__acfTier&&window.__acfTier()==='ultra',TAU=6.2832,rnd=Math.random;
 const hs=(a,b,k)=>{const v=Math.sin(a*127.1+b*311.7+k*74.7)*43758.5453;return v-Math.floor(v)};
 let lastT=0,drops=[],parts=[],beads=[],ripples=[],life=null,foodAge=new Map(),shakeT=0,lastDeaths=0,dampKey='',wetC=null,dryC=null,dofC=null,filterOK=null;
-function map(){const A=window.__antTK;if(!A||typeof W==='undefined')return null;const t=A.tk,tc=A.tc,c=tc.getContext('2d'),w=tc.width,h=tc.height,vw=t.w/Z,s=w/vw,ox=A.cam.x-vw/2,oy=A.cam.y-t.h/Z/2,kx=t.sw/W,ky=t.sh/(H-SURF);
- const X=x=>(t.sx+x*kx-ox)*s,Y=y=>(t.sy+(y-SURF)*ky-oy)*s;return{A,t,tc,c,w,h,s,X,Y,cw:kx*s,ch:ky*s,toW:(px,py)=>[(px/s+ox-t.sx)/kx,(py/s+oy-t.sy)/ky+SURF]}}
+function map(){const A=window.__antTK;if(!A||typeof W==='undefined')return null;const t=A.tk,tc=A.tc,c=tc.getContext('2d'),w=tc.width,h=tc.height,vw=t.w/Z,s=w/vw,ox=A.cam.x-vw/2,oy=A.cam.y-t.h/Z/2,kx=t.sw/W,ky=t.sh/(HT-SURF);
+ const X=x=>(t.sx+x*kx-ox)*s,Y=y=>(IY(t,y)-oy)*s;return{A,t,tc,c,w,h,s,ox,oy,X,Y,cw:kx*s,ch:ky*s,soilBot:(t.sy+t.sh-oy)*s,toW:(px,py)=>[(px/s+ox-t.sx)/kx,WY(t,py/s+oy)]}}
 const SKY=25,GT=6;
 /* ---------- brood piles: eggs clump at the nursery centre, larvae spread, pupae line the floor ---------- */
 let bc={t:0,cx:0,cy:0};
@@ -3694,13 +3698,13 @@ window.__broodPos=b=>{const now=performance.now();if(now-bc.t>1000){bc.t=now;let
  if(b.st===1)return[x+(hh-.5)*.5,y];
  return[x+(bc.cx-x)*.25,Math.max(y,bc.cy)+.35]};
 /* ---------- damp / dry soil masks (solid cells only, so ants in tunnels stay clear) ---------- */
-function damp(){const key=W+'x'+H+':'+open0;if(key===dampKey&&wetC)return;dampKey=key;const rows=H-SURF,S=4;
+function damp(){const key=W+'x'+HT+':'+open0;if(key===dampKey&&wetC)return;dampKey=key;const rows=HT-SURF,S=4;
  wetC=document.createElement('canvas');wetC.width=W*S;wetC.height=rows*S;dryC=document.createElement('canvas');dryC.width=W*S;dryC.height=rows*S;
  const a=wetC.getContext('2d'),d=dryC.getContext('2d');
- for(let y=SURF;y<H;y++)for(let x=0;x<W;x++){if(!g[y*W+x])continue;const n=(Math.sin(x*.21+y*.13)+Math.sin(x*.07-y*.29)*1.3+Math.sin((x+y)*.11)*.8)/3.1*.5+.5;
+ for(let y=SURF;y<HT;y++)for(let x=0;x<W;x++){if(!g[y*W+x])continue;const n=(Math.sin(x*.21+y*.13)+Math.sin(x*.07-y*.29)*1.3+Math.sin((x+y)*.11)*.8)/3.1*.5+.5;
   a.fillStyle=`rgba(22,12,4,${(n*.9).toFixed(3)})`;a.fillRect(x*S,(y-SURF)*S,S,S);d.fillStyle=`rgba(232,205,160,${((1-n)*.6).toFixed(3)})`;d.fillRect(x*S,(y-SURF)*S,S,S)}
  d.strokeStyle='rgba(40,24,12,.55)';d.lineWidth=1;for(let k=0;k<W*rows/60;k++){let x=hs(k,1,3)*W,y=hs(k,2,5)*rows;d.beginPath();d.moveTo(x*S,y*S);
-  for(let j=0;j<5;j++){x+=(hs(k,j,7)-.5)*3;y+=(hs(k,j,9)-.5)*3;const cx=x|0,cy=(y|0)+SURF;if(cx<0||cx>=W||cy<SURF||cy>=H||!g[cy*W+cx])break;d.lineTo(x*S,y*S)}d.stroke()}}
+  for(let j=0;j<5;j++){x+=(hs(k,j,7)-.5)*3;y+=(hs(k,j,9)-.5)*3;const cx=x|0,cy=(y|0)+SURF;if(cx<0||cx>=W||cy<SURF||cy>=HT||!g[cy*W+cx])break;d.lineTo(x*S,y*S)}d.stroke()}}
 /* ---------- surface life ---------- */
 function initLife(){life={spring:Array.from({length:Math.round(9*Math.max(.6,Q()))},()=>({x:rnd()*W,t:rnd()*3,h:0})),beetle:null,seeds:Array.from({length:Math.round(6*Math.max(.6,Q()))},()=>({x:rnd()*W,y:SURF-4-rnd()*16,p:rnd()*TAU})),fly:{x:W*.3,y:SURF-14,p:0}}}
 function lifeStep(dt){const L=life;for(const s of L.spring){s.t-=dt;if(s.t<0){s.t=1+rnd()*3;s.h=1;s.vx=(rnd()-.5)*3}if(s.h>0){s.h-=dt*2.2;s.x=Math.max(1,Math.min(W-1,s.x+s.vx*dt))}}
@@ -3714,11 +3718,11 @@ function bindTap(){const A=window.__antTK;if(!A||A.tc.__tap)return;A.tc.__tap=1;
  if(wy>=SURF-1||wy<SURF-SKY)return;ripples.push({x:wx,y:wy,t:0});for(const a of ants)if(!a.q&&a.y<SURF+3&&Math.abs(a.x-wx)<10){a.path=[];a.x=Math.max(1,Math.min(W-2,a.x+(a.x<wx?-.8:.8)))}})}
 function vfx(){const m=map();if(!m||!ants||!ants.length)return;bindTap();const{c,X,Y,cw,ch,w,h}=m,now=performance.now()/1000,dt=Math.min(.05,lastT?now-lastT:.016);lastT=now;
  if(!life)initLife();const day=typeof ecoDaylight==='function'?ecoDaylight():1,phase=typeof ecoPhase==='function'?ecoPhase():.5,LOW=low();lifeStep(dt);
- const gx0=X(0),gx1=X(W),gy0=Y(SURF-SKY),gy1=Y(H),sY=Y(SURF);
- c.save();c.beginPath();c.rect(gx0,gy0,gx1-gx0,gy1-gy0);c.clip();
+ const gx0=X(0),gx1=X(W),gy0=Y(SURF-SKY),gy1=m.soilBot,sY=Y(SURF);
+ c.save();c.beginPath();c.rect(gx0,gy0,gx1-gx0,Math.max(gy1,Y(H))-gy0);c.clip();
  /* 7 damp/dry soil */
  damp();{const wet=Math.max(0,Math.min(.5,(R.moist-(SP.m1-18))/30)),dry=Math.max(0,Math.min(.6,(SP.m0+6-R.moist)/25));
-  if(wet>0){c.globalAlpha=wet;c.drawImage(wetC,X(0),sY,W*cw,(H-SURF)*ch)}if(dry>0){c.globalAlpha=dry;c.drawImage(dryC,X(0),sY,W*cw,(H-SURF)*ch)}c.globalAlpha=1}
+  if(wet>0){c.globalAlpha=wet;c.drawImage(wetC,X(0),sY,W*cw,(HT-SURF)*ch)}if(dry>0){c.globalAlpha=dry;c.drawImage(dryC,X(0),sY,W*cw,(HT-SURF)*ch)}c.globalAlpha=1}
  /* 13 fungus gardens and mold on old food */
  if(SP.leaf){for(let y=SURF;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;if(zone[i]!==3||g[i])continue;const px=X(x+.5),py=Y(y+.6);
   for(let k=0;k<(LOW?2:ULTRA()?6:4);k++){const r=cw*(.35+hs(x,y,k)*.35);c.fillStyle=`rgba(242,240,226,${.22+hs(x,y,k+5)*.2})`;c.beginPath();c.arc(px+(hs(x,y,k+9)-.5)*cw,py+(hs(x,y,k+3)-.5)*ch*.6,r,0,TAU);c.fill()}}}
@@ -3772,10 +3776,10 @@ function vfx(){const m=map();if(!m||!ants||!ants.length)return;bindTap();const{c
  /* ---------- glass layer ---------- */
  const ty=Y(SURF-GT);c.save();c.beginPath();c.rect(gx0,ty,gx1-gx0,gy1-ty);c.clip();
  /* 1 condensation: beads form when humid, run down, evaporate when dry */
- {const hum=Math.max(0,(R.moist-55)/45),cap=Math.round(80*Q());if(drops.length<cap&&rnd()<dt*hum*20*Q())drops.push({x:rnd()*W,y:SURF-GT+rnd()*(H-SURF+GT)*.85,r:.15+rnd()*.35,v:0,a:0,trail:[]});
+ {const hum=Math.max(0,(R.moist-55)/45),cap=Math.round(80*Q());if(drops.length<cap&&rnd()<dt*hum*20*Q())drops.push({x:rnd()*W,y:SURF-GT+rnd()*(HT-SURF+GT)*.85,r:.15+rnd()*.35,v:0,a:0,trail:[]});
   if(hum>.15){const fg=c.createLinearGradient(0,ty,0,ty+(gy1-ty)*.3);fg.addColorStop(0,`rgba(225,235,240,${.16*hum})`);fg.addColorStop(1,'rgba(225,235,240,0)');c.fillStyle=fg;c.fillRect(gx0,ty,gx1-gx0,(gy1-ty)*.3)}
   for(let i=drops.length-1;i>=0;i--){const d=drops[i];d.a=Math.min(1,d.a+dt*.8);if(hum<.05)d.r-=dt*.05;d.r+=hum*dt*.01;if(d.r>.46){d.v=Math.min(6,d.v+dt*4);d.trail.push(d.y);if(d.trail.length>12)d.trail.shift()}d.y+=d.v*dt;
-   if(d.r<.05||d.y>H){drops.splice(i,1);continue}const px=X(d.x),py=Y(d.y),r=Math.max(.9,cw*d.r);
+   if(d.r<.05||d.y>HT){drops.splice(i,1);continue}const px=X(d.x),py=Y(d.y),r=Math.max(.9,cw*d.r);
    if(d.trail.length>1){c.strokeStyle=`rgba(210,230,240,${.08*d.a})`;c.lineWidth=r*.7;c.beginPath();c.moveTo(px,Y(d.trail[0]));c.lineTo(px,py);c.stroke()}
    const gr=c.createRadialGradient(px-r*.3,py-r*.35,r*.1,px,py,r);gr.addColorStop(0,`rgba(255,255,255,${.75*d.a})`);gr.addColorStop(.6,`rgba(200,225,240,${.18*d.a})`);gr.addColorStop(1,`rgba(40,60,70,${.35*d.a})`);c.fillStyle=gr;c.beginPath();c.arc(px,py,r,0,TAU);c.fill()}}
  /* 16 mist spray from the lid vents, beads twinkling on the surface */
@@ -3830,5 +3834,257 @@ const _s=step;step=function(dt){const before=F.last;_s(dt);if(typeof R==='undefi
  if(b){b.classList.add('on');b.textContent=F.standby?'🍽 Feeder: standby (self-sustaining)':'🍽 Auto feeder: ON';}
 };
 window.__feeder={get state(){return{standby:F.standby,selfT:F.selfT,inc:F.inc,sugar:R.sugar,protein:R.protein,cap:sCap()}}};
+})();</script>
+<script id="acf-deep">(()=>{
+/* v1.2.0 Deep Levels: when the colony is at 95% of its capacity and its tunnels reach the floor, a new layer of soil
+   (same width and depth as the tank's own soil) opens below the tank. Four underground biomes, each with its own
+   look, enemies and effects. The tank never moves; only the camera follows the colony down. */
+const MAXL=4,TAU=6.2832,rnd=Math.random;
+const hs=(a,b,k)=>{const v=Math.sin(a*127.1+b*311.7+k*74.7)*43758.5453;return v-Math.floor(v)};
+const Q=()=>window.__acfQ?window.__acfQ():1,LOWQ=()=>Q()<.7;
+const auto=()=>localStorage.getItem('antFullAuto')!=='false';
+const ROWS=()=>HT-SURF,levels=()=>Math.max(0,Math.min(MAXL,R&&R.deep|0)),top=L=>HT+(L-1)*ROWS(),bot=L=>HT+L*ROWS();
+const levelOf=y=>y<HT?0:Math.min(MAXL,1+Math.floor((y-HT)/ROWS()));
+const BIOMES=[null,
+ {key:'root',name:'Root Cellar',sub:'Thick roots, damp clay and fungus threads',soil:['#5b3b22','#3a2414'],edge:'#2a190d',enemies:['centipede','larva'],
+  fact:'Most soil life lives in the top metre, where roots, fungi and tiny animals recycle nutrients.'},
+ {key:'glow',name:'Glow Grotto',sub:'Bioluminescent fungi, dripping water and crystal pockets',soil:['#1f1b26','#100d16'],edge:'#07060b',enemies:['cricket','pseudo','gnat'],
+  fact:'Some fungi glow (bioluminescence) using the enzyme luciferase. Glowing fungus gnat larvae live in damp caves.'},
+ {key:'ore',name:'Ore Veins',sub:'Hard rock, iron, copper and quartz, warmth from below',soil:['#4a4642','#2a2826'],edge:'#1a1817',enemies:['rove','army'],
+  fact:'Deep rock stays at a steady temperature all year, which is why many ants keep brood deep underground.'},
+ {key:'river',name:'Underground River',sub:'An aquifer of wet sand, seeping streams and fossil shells',soil:['#6b5a40','#43372a'],edge:'#2b2319',enemies:['springs','mite'],
+  fact:'Aquifers are layers of rock and sand that hold groundwater, slowly moving through the pores.'}];
+/* ---------- enemies: real underground animals ---------- */
+const EN={
+ centipede:{n:'Centipede',beh:'hunter',hp:14,sp:2.6,kill:.7,reward:10,fact:'Centipedes are fast predators with venomous forcipules (modified front legs) and one pair of legs per body segment.'},
+ larva:{n:'Ground beetle larva',beh:'hunter',hp:9,sp:1.1,kill:.55,reward:6,fact:'Ground beetle larvae hunt in the soil with sickle-shaped jaws before turning into adult beetles.'},
+ cricket:{n:'Cave cricket',beh:'raider',hp:8,sp:2.2,steal:2.2,reward:6,fact:'Cave crickets have huge hind legs and very long antennae to feel their way in the dark, and they scavenge almost anything.'},
+ pseudo:{n:'Pseudoscorpion',beh:'ambush',hp:7,sp:.9,kill:.6,reward:4,fact:'Pseudoscorpions are tiny arachnids with venom in their pincers. They have no tail and ambush prey in narrow spaces.'},
+ gnat:{n:'Fungus gnat larva',beh:'grazer',hp:4,sp:.6,reward:3,fact:'Fungus gnat larvae of the genus Arachnocampa glow blue-green to lure prey in caves.'},
+ rove:{n:'Rove beetle',beh:'brood',hp:10,sp:1.8,reward:6,fact:'Some rove beetles sneak into ant nests, mimic the ants\' scent and eat their brood.'},
+ army:{n:'Army ant scouts',beh:'hunter',hp:16,sp:2.4,kill:.8,reward:8,fact:'Army ant scouts lay trails for the raiding swarm behind them and attack other ant colonies for their brood.'},
+ springs:{n:'Springtail swarm',beh:'nuisance',hp:5,sp:1.4,reward:2,fact:'Springtails are tiny soil animals that flick a tail-like furcula to jump. They are harmless but can swarm in damp soil.'},
+ mite:{n:'Predatory mite',beh:'hunter',hp:5,sp:1.6,kill:.45,reward:3,fact:'Predatory soil mites are eight-legged hunters, smaller than a pinhead, that feed on springtails, eggs and young insects.'}};
+let respT=0,foes=[],parts=[],seen={},msgT=0,lastLvl=-1,clock=0,fullT=0,spawnT={},shaftX=null,cards=[];
+try{seen=JSON.parse(localStorage.getItem('acf-deep-seen')||'{}')}catch(e){}
+const saveSeen=()=>{try{localStorage.setItem('acf-deep-seen',JSON.stringify(seen))}catch(e){}};
+window.__deepStats=window.__deepStats||{kills:0,levels:0,crystals:0,raids:0};
+function ensureH(){if(R.ht&&R.ht!==HT){HT=R.ht;dirty=true}R.ht=HT;const want=HT+levels()*ROWS();if(H!==want){H=want;dirty=true}}
+const openIn=(L)=>{let n=0;const a=top(L),b=bot(L);for(let y=a;y<b;y++)for(let x=0;x<W;x++)if(!g[y*W+x])n++;return n};
+function floorReached(){const y=H-2;for(let x=0;x<W;x++)if(!g[y*W+x])return true;return false}
+function capacity(){const c=cap();return Math.min(1,ants.length/Math.max(1,c))}
+function openLevel(){const L=levels()+1;if(L>MAXL)return;const a=H,b=H+ROWS();
+ for(let y=a;y<b;y++)for(let x=0;x<W;x++){const i=y*W+x;g[i]=1;mark[i]=0;zone[i]=0;sh[i]=Math.floor(rnd()*36)-18}
+ R.deep=L;H=b;dirty=true;window.__deepStats.levels=Math.max(window.__deepStats.levels,L);
+ // seed a continuation shaft + small chamber below the breakthrough point
+ let bx=null;for(let x=0;x<W;x++)if(!g[(a-2)*W+x]){bx=x;break}if(bx===null)bx=EX;
+ if(auto()){for(let y=a-1;y<a+8;y++){const i=y*W+bx;if(g[i]&&!mark[i]){mark[i]=1;markN++}}for(let y=a+8;y<a+11;y++)for(let x=bx-3;x<=bx+3;x++){if(x<1||x>W-2)continue;const i=y*W+x;if(g[i]&&!mark[i]){mark[i]=1;markN++}}}
+ else{for(const y of[a-1,a]){const i=y*W+bx;if(g[i]&&!mark[i]){mark[i]=1;markN++}}}
+ const B=BIOMES[L];try{say('⛏ The colony broke through the floor! Deep Level '+L+': '+B.name+' opened below the tank.')}catch(e){}
+ card('DEEP LEVEL '+L,B.name,B.sub+'. '+B.fact,'#5fe3ff');showNav()}
+/* ---------- descent shaft (Auto): when the nest is at capacity, dig toward the floor ---------- */
+let shaftMarks=[];function descend(){shaftMarks=shaftMarks.filter(i=>mark[i]&&g[i]);if(shaftMarks.length>=3)return;let dy=-1,dx=EX;for(let y=H-1;y>=SURF;y--){for(let x=1;x<W-1;x++)if(!g[y*W+x]&&!(zone[y*W+x]===1&&y<HT)){dy=y;dx=x;break}if(dy>=0)break}
+ if(dy<0)return;if(shaftX===null||g[(dy)*W+shaftX])shaftX=dx;for(let y=dy+1;y<Math.min(H,dy+5);y++){const i=y*W+shaftX;if(g[i]&&!mark[i]){mark[i]=1;markN++;shaftMarks.push(i)}}}
+/* ---------- enemies ---------- */
+function spawn(L){const B=BIOMES[L];if(!B)return;const list=B.enemies,kind=list[(rnd()*list.length)|0],E=EN[kind],a=top(L),b=bot(L),cands=[];
+ for(let y=a;y<b;y++)for(let x=1;x<W-1;x++){if(g[y*W+x])continue;if(g[y*W+x-1]||g[y*W+x+1]||g[(y+1)*W+x])cands.push([x,y])}
+ if(cands.length<12)return;let best=cands[(rnd()*cands.length)|0],bd=-1;for(let k=0;k<12;k++){const c=cands[(rnd()*cands.length)|0];let d=1e9;for(const an of ants)d=Math.min(d,Math.abs(an.x-c[0])+Math.abs(an.y-c[1]));if(d>bd&&d<60){bd=d;best=c}}
+ const diff=(window.__acfDiff||{}).spider??1;const f={kind,L,x:best[0]+.5,y:best[1]+.5,hp:E.hp*(.8+diff*.2),hp0:0,t:0,life:95,path:[],re:0,dir:1,trail:[],hit:0,stole:0,home:null};f.hp0=f.hp;foes.push(f);
+ for(let k=0;k<10;k++)parts.push({x:f.x,y:f.y,vx:(rnd()-.5)*3,vy:(rnd()-.5)*3,g:2,t:.8,T:.8,col:'140,105,70',r:.18});
+ if(!seen[kind]){seen[kind]=1;saveSeen();card('NEW CREATURE · '+B.name,E.n,E.fact,'#ff9a5a')}
+ const warn={hunter:'is hunting your workers',raider:'is raiding your food stores',ambush:'is lying in ambush in a narrow tunnel',grazer:'is grazing on the glowing fungus',brood:'is sneaking toward your brood',nuisance:'is swarming through the tunnels'}[E.beh];
+ try{say('⚠ '+E.n+' in Deep Level '+L+' '+warn+'! Tap it to scare it off.')}catch(e){}}
+function bfsTo(sx,sy,goal,L){const a=Math.max(SURF,top(L)-1),b=bot(L),w=W,n=w*H,prev=new Int32Array(n).fill(-1),q=[sy*w+sx];prev[q[0]]=q[0];
+ for(let h=0;h<q.length&&h<6000;h++){const c=q[h],x=c%w,y=(c/w)|0;if(goal(x,y)){const p=[];let k=c;while(k!==q[0]){p.unshift(k);k=prev[k]}return p}
+  for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy;if(nx<0||nx>=w||ny<a||ny>=b)continue;const j=ny*w+nx;if(g[j]||prev[j]>=0)continue;prev[j]=c;q.push(j)}}return null}
+function foeStep(f,dt){const E=EN[f.kind];f.t+=dt;f.life-=dt;f.hit=Math.max(0,f.hit-dt);const cx=f.x|0,cy=f.y|0;
+ const inL=a=>!a.q&&levelOf(a.y)===f.L;f.re-=dt;
+ if(f.re<=0){f.re=1+rnd()*.5;let goal=null;
+  if(E.beh==='hunter'){let best=null,bd=1e9;for(const a of ants){if(!inL(a))continue;const d=Math.abs(a.x-f.x)+Math.abs(a.y-f.y);if(d<bd){bd=d;best=a}}if(best){const tx=best.x|0,ty=best.y|0;goal=(x,y)=>x===tx&&y===ty}}
+  else if(E.beh==='raider'){if(f.stole>=10)goal=(x,y)=>(x<=1||x>=W-2);else{goal=(x,y)=>zone[y*W+x]===2;}}
+  else if(E.beh==='brood'){let best=null,bd=1e9;for(const b of brood){const bx=b.c%W,by=(b.c/W)|0;if(levelOf(by)!==f.L)continue;const d=Math.abs(bx-f.x)+Math.abs(by-f.y);if(d<bd){bd=d;best=[bx,by]}}if(best)goal=(x,y)=>x===best[0]&&y===best[1]}
+  else if(E.beh==='ambush'){if(!f.home){const a=top(f.L),b=bot(f.L),c=[];for(let y=a;y<b;y++)for(let x=1;x<W-1;x++){if(g[y*W+x])continue;let n=0;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]])if(!g[(y+dy)*W+x+dx])n++;if(n===2)c.push([x,y])}f.home=c.length?c[(rnd()*c.length)|0]:[cx,cy]}const h=f.home;goal=(x,y)=>x===h[0]&&y===h[1]}
+  if(!goal){const tx=1+((rnd()*(W-2))|0),ty=top(f.L)+((rnd()*ROWS())|0);goal=(x,y)=>Math.abs(x-tx)+Math.abs(y-ty)<3}
+  f.path=bfsTo(cx,cy,goal,f.L);if(!f.path){const tx=1+((rnd()*(W-2))|0),ty=top(f.L)+((rnd()*ROWS())|0);f.path=bfsTo(cx,cy,(x,y)=>Math.abs(x-tx)+Math.abs(y-ty)<4,f.L)||[]}}
+ if(f.path.length){const nx=(f.path[0]%W)+.5,ny=((f.path[0]/W)|0)+.5,dx=nx-f.x,dy=ny-f.y,d=Math.hypot(dx,dy),st=E.sp*dt*(f.slow?.5:1);
+  if(d<=st){f.x=nx;f.y=ny;f.path.shift()}else{f.x+=dx/d*st;f.y+=dy/d*st}if(Math.abs(dx)>.01)f.dir=dx>0?1:-1}
+ f.trail.unshift([f.x,f.y]);if(f.trail.length>40)f.trail.pop();
+ // attacks
+ if(E.kill){for(const a of ants){if(!inL(a)||a.hp<=0)continue;if(Math.abs(a.x+.5-f.x)<1&&Math.abs(a.y+.5-f.y)<1&&rnd()<E.kill*(1-SP.def)*(a.sol?.3:1)*dt){a.hp=0;window.__antDeaths=(window.__antDeaths||0)+1;burst(a.x+.5,a.y+.5,'60,40,30')}}}
+ if(E.beh==='raider'&&zone[cy*W+cx]===2){const s=Math.min(R.sugar,E.steal*dt),p=Math.min(R.protein,E.steal*.6*dt);R.sugar-=s;R.protein-=p;f.stole+=s+p;if(f.stole>=10&&!f._msg){f._msg=1;window.__deepStats.raids++;try{say('🦗 A cave cricket stole food from your pantry!')}catch(e){}}if(f.stole>=10)f.re=0}
+ if(E.beh==='raider'&&f.stole>=10&&(cx<=1||cx>=W-2))f.life=0;
+ if(E.beh==='brood'){for(let i=brood.length-1;i>=0;i--){const b=brood[i];if(Math.abs((b.c%W)+.5-f.x)<.9&&Math.abs(((b.c/W)|0)+.5-f.y)<.9){f.eat=(f.eat||0)+dt;if(f.eat>2.2){brood.splice(i,1);f.eat=0;try{say('🪲 A rove beetle ate some of your brood!')}catch(e){}}break}}}
+ if(E.beh==='nuisance'){for(const a of ants)if(inL(a)&&Math.abs(a.x-f.x)<2.5&&Math.abs(a.y-f.y)<2.5&&a.t>0)a.t+=dt*.5}
+ // defence: soldiers, workers, barracks, auto-mode guards
+ let dmg=0;for(const a of ants){if(a.q||a.hp<=0)continue;if(Math.abs(a.x+.5-f.x)<1.6&&Math.abs(a.y+.5-f.y)<1.6)dmg+=a.sol?1:Math.max(.25,SP.fight||0)}
+ let bar=0;for(let y=Math.max(SURF,cy-5);y<Math.min(H,cy+6);y++)for(let x=Math.max(0,cx-5);x<Math.min(W,cx+6);x++)if(zone[y*W+x]===5&&!g[y*W+x])bar++;
+ dmg+=Math.min(1.5,bar*.06);if(auto())dmg*=1.5;if(dmg>0){f.hp-=dmg*dt*1.2;f.hit=.18}
+ return f.hp>0&&f.life>0}
+function burst(x,y,col){for(let k=0;k<8;k++)parts.push({x,y,vx:(rnd()-.5)*4,vy:-rnd()*3,g:6,t:.7,T:.7,col,r:.15})}
+/* ---------- level-specific living effects ---------- */
+const FEAT={};function feats(L){const key=L+':'+W+':'+HT;if(FEAT[key])return FEAT[key];const a=top(L),r=ROWS(),f={glow:[],crystal:[],ore:[],fossil:[],root:[]};
+ for(let y=a+1;y<a+r-1;y++)for(let x=1;x<W-1;x++){const h=hs(x,y,L*13+1);if(L===2&&h>.988)f.glow.push([x,y,hs(x,y,5)]);if((L===2||L===3)&&h<.006)f.crystal.push([x,y]);if(L===3&&hs(x,y,77)>.988)f.ore.push([x,y]);if(L===4&&h>.993)f.fossil.push([x,y])}
+ return FEAT[key]=f}
+function effects(dt){for(let L=1;L<=levels();L++){const n=openIn(L);if(n<15)continue;const B=BIOMES[L];
+  const antsIn=ants.filter(a=>!a.q&&levelOf(a.y)===L).length;
+  if(B.key==='root'){if(R.moist<SP.m0+8)R.moist=Math.min(100,R.moist+dt*.03);R.protein=Math.min(sCap(),R.protein+dt*.0025*Math.min(antsIn,20))}
+  if(B.key==='glow'){R.moist=Math.min(100,R.moist+dt*.012*Math.min(1,n/200));const F=feats(L);let near=0;for(const a of ants){if(levelOf(a.y)!==2)continue;for(const p of F.glow)if(Math.abs(p[0]-a.x)<2&&Math.abs(p[1]-a.y)<2){near++;break}}R.protein=Math.min(sCap(),R.protein+dt*.01*Math.min(near,15))}
+  if(B.key==='ore'){const F=feats(L);for(const c of F.crystal){if(c.done)continue;if(!g[c[1]*W+c[0]]){c.done=1;window.__deepStats.crystals++;try{window.__antResearch&&window.__antResearch.add(2,'Crystal mined in the Ore Veins')}catch(e){}burst(c[0]+.5,c[1]+.5,'200,240,255')}}}
+  if(B.key==='river'){R.moist=Math.min(100,R.moist+dt*.02*Math.min(1,n/150));R.water=Math.min(100,R.water+dt*.12)}}}
+/* ---------- deep brood: steady deep temperature ---------- */
+function deepBrood(dt){const tf=R.temp<SP.tmin-6?.3:R.temp<SP.tmin?.7:R.temp<=SP.tmax?1:.5;if(tf>=1)return;for(const b of brood){if(((b.c/W)|0)>=HT&&!(b.st==1&&R.protein<=0))b.t+=dt*(1-tf)*.9*(window.__acfBrood||1)}}
+/* ---------- step ---------- */
+const _st=start;start=function(){H=HT;const r=_st.apply(this,arguments);R.deep=0;foes=[];parts=[];fullT=0;shaftX=null;drips=[];bugs=[];for(const k in FEAT)delete FEAT[k];window.__deepStats={kills:0,levels:0,crystals:0,raids:0};ensureH();showNav();return r};
+const _s=step;step=function(dt){if(typeof R==='undefined'||!R){_s(dt);return}ensureH();
+ // Ore Veins: hard rock digs at half speed
+ if(levels()>=3){const a=top(3),b=bot(3);for(const an of ants){if(an.task==='digging'&&an.tgt>=0){const ty=(an.tgt/W)|0;if(ty>=a&&ty<b)an.t+=dt*.5}}}
+ _s(dt);if(!ants.length||over)return;
+ deepBrood(dt);effects(dt);
+ for(let i=foes.length-1;i>=0;i--){if(!foeStep(foes[i],dt)){const f=foes[i],E=EN[f.kind];if(f.hp<=0){window.__deepStats.kills++;R.protein=Math.min(sCap(),R.protein+E.reward);burst(f.x,f.y,'120,90,60');try{say('💪 Your ants defeated the '+E.n.toLowerCase()+' and carried it home as food (+'+E.reward+' protein).')}catch(e){}}foes.splice(i,1)}}
+ respT-=dt;if(respT<=0&&foes.length){respT=1.5;for(const f of foes){const n=auto()?4:2,fx=f.x|0,fy=f.y|0;const pool=ants.filter(a=>!a.q&&a.hp>0&&(a.sol||a.task==='idle')&&Math.abs(a.y-f.y)<ROWS()*1.2).sort((p,q)=>(q.sol?1:0)-(p.sol?1:0)||(Math.abs(p.x-fx)+Math.abs(p.y-fy))-(Math.abs(q.x-fx)+Math.abs(q.y-fy))).slice(0,n);
+   for(const a of pool){if(Math.abs(a.x-fx)<=1&&Math.abs(a.y-fy)<=1)continue;const p=bfs(a.x|0,a.y|0,(x,y)=>Math.abs(x-fx)<=1&&Math.abs(y-fy)<=1);if(p&&p.length<160){a.path=p;a.t=1.2;a._guard=1}}}}
+ clock+=dt;if(clock<1)return;const iv=clock;clock=0;
+ const capPct=capacity(),fl=floorReached();if(capPct>=.95)fullT+=iv;else fullT=Math.max(0,fullT-iv*2);
+ if(levels()<MAXL){if(capPct>=.95&&fl){openLevel()}else if(auto()&&fullT>40&&!fl)descend()}
+ // enemy spawns per opened level with tunnels
+ for(let L=1;L<=levels();L++){spawnT[L]=(spawnT[L]??(60+rnd()*60))-iv;if(spawnT[L]<=0){spawnT[L]=(110+rnd()*80)/Math.max(.4,(window.__acfDiff||{}).spider??1)/(1+L*.12);if(foes.filter(f=>f.L===L).length<1+(L>2?1:0)&&openIn(L)>=25)spawn(L)}}
+ updBadge(capPct,fl)};
+/* ---------- UI: capacity badge, depth navigation, discovery cards ---------- */
+const css=document.createElement('style');css.textContent=`.acfDeepBadge{position:absolute;right:10px;bottom:36px;z-index:5;font:700 12px system-ui;color:#d9f6ff;background:rgba(0,24,40,.75);border:1px solid #5fd8ff;border-radius:10px;padding:3px 8px;pointer-events:none}
+.acfDeepNav{position:absolute;right:10px;top:46%;z-index:6;display:none;flex-direction:column;gap:4px}.acfDeepNav button{font:800 11px system-ui;min-height:28px;padding:3px 8px;border-radius:8px;border:1px solid #5fd8ff;background:rgba(2,20,36,.85);color:#e6faff;cursor:pointer}.acfDeepNav button.on{background:#1b5aa0}@media(max-width:760px),(max-height:520px){.acfDeepNav button span{display:none}.acfDeepNav{top:30%}}
+#acfDeepCard{position:fixed;left:50%;top:18%;transform:translate(-50%,-10px);z-index:240;width:min(440px,92vw);background:linear-gradient(170deg,#0c2c4a,#04142a);border:2px solid var(--dc,#5fe3ff);border-radius:14px;padding:12px 14px;color:#eaf6ff;font:600 12.5px/1.5 system-ui;box-shadow:0 10px 40px #000a;opacity:0;pointer-events:none;transition:opacity .4s,transform .4s}
+#acfDeepCard.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}#acfDeepCard .k{font:900 11px system-ui;letter-spacing:2px;color:var(--dc,#5fe3ff)}#acfDeepCard .t{font:900 18px system-ui;color:#fff;margin:2px 0 4px}`;document.head.appendChild(css);
+let badge=null,nav=null,cardEl=null;
+function host(){return document.getElementById('wrap')}
+function updBadge(c,fl){const h=host();if(!h)return;if(!badge){badge=document.createElement('div');badge.className='acfDeepBadge';h.appendChild(badge)}
+ badge.textContent=levels()>=MAXL?`⛏ Depth: Level ${levels()} (deepest)`:`⛏ Capacity ${Math.round(c*100)}% · Floor ${fl?'✓':'✗'}${levels()?' · Level '+levels():''}`;
+ badge.title='At 95% capacity with tunnels on the floor, a new deep level opens below the tank.'}
+function goLevel(L){const A=window.__antTK;if(!A)return;const t=A.tk;Z=1;if(L===0){A.cam.y=t.h/2}else{A.cam.y=t.h+(L-1)*t.sh+t.sh*.5}A.cam.x=t.w/2;setCam();showNav()}
+function showNav(){const h=host();if(!h)return;if(!nav){nav=document.createElement('div');nav.className='acfDeepNav';h.appendChild(nav)}
+ const n=levels();nav.style.display=n?'flex':'none';if(!n)return;const A=window.__antTK,cur=A?Math.max(0,Math.min(n,Math.floor((A.cam.y-A.tk.h)/A.tk.sh)+1)):0;
+ nav.innerHTML=`<button data-l="0" class="${cur===0?'on':''}">▲ Tank</button>`+Array.from({length:n},(_,i)=>`<button data-l="${i+1}" class="${cur===i+1?'on':''}" title="${BIOMES[i+1].name}">▼ ${i+1}<span> ${BIOMES[i+1].name}</span></button>`).join('');
+ nav.querySelectorAll('button').forEach(b=>b.onclick=()=>goLevel(+b.dataset.l))}
+setInterval(()=>{if(levels())showNav()},1500);
+function card(k,t,d,col){cards.push({k,t,d,col});if(cards.length===1)nextCard()}
+function nextCard(){const c=cards[0];if(!c)return;if(!cardEl){cardEl=document.createElement('div');cardEl.id='acfDeepCard';document.body.appendChild(cardEl);cardEl.onclick=()=>hideCard()}
+ cardEl.style.setProperty('--dc',c.col);cardEl.innerHTML=`<div class="k">${c.k}</div><div class="t">${c.t}</div><div>${c.d}</div><div style="font:600 10px system-ui;color:#86a9c0;margin-top:6px">Tap to close · Added to the Keeper's Handbook</div>`;requestAnimationFrame(()=>cardEl.classList.add('show'));clearTimeout(cardEl._t);cardEl._t=setTimeout(hideCard,9000)}
+function hideCard(){if(!cardEl)return;cardEl.classList.remove('show');cards.shift();setTimeout(nextCard,450)}
+/* ---------- tap to scare enemies ---------- */
+function bindTap(){const A=window.__antTK;if(!A||A.tc.__deepTap)return;A.tc.__deepTap=1;A.tc.addEventListener('pointerdown',e=>{if(!foes.length)return;const t=A.tk,r=A.tc.getBoundingClientRect(),vw=t.w/Z,s=A.tc.width/vw,ox=A.cam.x-vw/2,oy=A.cam.y-t.h/Z/2,px=(e.clientX-r.left)*(A.tc.width/r.width),py=(e.clientY-r.top)*(A.tc.height/r.height),wx=(px/s+ox-t.sx)/(t.sw/W),wy=WY(t,py/s+oy);
+ for(let i=foes.length-1;i>=0;i--){const f=foes[i];if(Math.abs(f.x-wx)<2.6&&Math.abs(f.y-wy)<2.6){burst(f.x,f.y,'200,200,200');foes.splice(i,1);try{say(EN[f.kind].n+' scared off!')}catch(_){}break}}},true)}
+/* ---------- background (drawn under tunnels by the renderer) ---------- */
+const BG={};
+function bgCanvas(L){const key=L+':'+W+':'+HT;if(BG[key])return BG[key];const B=BIOMES[L],r=ROWS(),S=8,cw=W*S,chh=r*S,c=document.createElement('canvas');c.width=cw;c.height=chh;const x=c.getContext('2d');
+ const gr=x.createLinearGradient(0,0,0,chh);gr.addColorStop(0,B.soil[0]);gr.addColorStop(1,B.soil[1]);x.fillStyle=gr;x.fillRect(0,0,cw,chh);
+ for(let k=0;k<cw*chh/38;k++){const px=hs(k,L,1)*cw,py=hs(k,L,2)*chh,v=hs(k,L,3);x.fillStyle=v<.33?'rgba(0,0,0,.22)':v<.66?'rgba(255,240,220,.06)':'rgba(120,90,60,.12)';x.fillRect(px,py,1+v*2,1+v*2)}
+ if(B.key==='root'){x.lineCap='round';for(let k=0;k<Math.max(5,W/12|0);k++){let px=hs(k,9,1)*cw,py=0,w=S*(1.4+hs(k,9,2)*1.4);for(let j=0;j<60&&py<chh;j++){const nx=px+(hs(k,j,3)-.5)*S*2.2,ny=py+S*(1+hs(k,j,4));x.strokeStyle='#2c1a0c';x.lineWidth=w;x.beginPath();x.moveTo(px,py);x.lineTo(nx,ny);x.stroke();x.strokeStyle='rgba(160,110,70,.35)';x.lineWidth=w*.3;x.beginPath();x.moveTo(px-w*.2,py);x.lineTo(nx-w*.2,ny);x.stroke();
+    if(hs(k,j,5)>.86){let bx=nx,by=ny;x.lineWidth=w*.4;x.strokeStyle='#3a2414';x.beginPath();x.moveTo(bx,by);for(let q=0;q<6;q++){bx+=(hs(k,j*9+q,6)>.5?1:-1)*S*1.2;by+=S*.8;x.lineTo(bx,by)}x.stroke()}px=nx;py=ny;w*=.985}}
+  x.strokeStyle='rgba(240,235,220,.16)';x.lineWidth=1;for(let k=0;k<W*2;k++){let px=hs(k,4,1)*cw,py=hs(k,4,2)*chh;x.beginPath();x.moveTo(px,py);for(let j=0;j<5;j++){px+=(hs(k,j,7)-.5)*S*3;py+=(hs(k,j,8)-.5)*S*3;x.lineTo(px,py)}x.stroke()}
+  for(let k=0;k<W/2;k++){const px=hs(k,6,1)*cw,py=hs(k,6,2)*chh,rr=S*(.4+hs(k,6,3)*.7);x.fillStyle='#6d665c';x.beginPath();x.ellipse(px,py,rr*1.3,rr,hs(k,6,4)*3,0,TAU);x.fill();x.fillStyle='rgba(255,255,255,.12)';x.beginPath();x.ellipse(px-rr*.3,py-rr*.3,rr*.5,rr*.3,0,0,TAU);x.fill()}}
+ if(B.key==='glow'){for(let k=0;k<W/3;k++){const px=hs(k,7,1)*cw,py=hs(k,7,2)*chh,rr=S*(.6+hs(k,7,3)*1.6);x.fillStyle='rgba(60,70,95,.55)';x.beginPath();x.ellipse(px,py,rr*1.4,rr,hs(k,7,4)*3,0,TAU);x.fill()}
+  for(let k=0;k<W/10;k++){const px=hs(k,8,1)*cw,py=hs(k,8,2)*chh;x.save();x.translate(px,py);for(let j=0;j<6;j++){x.rotate(hs(k,j,9)*1.2-.6);const h=S*(1+hs(k,j,3)*2.2);const cg=x.createLinearGradient(0,0,0,-h);cg.addColorStop(0,'rgba(90,60,160,.9)');cg.addColorStop(1,'rgba(170,140,255,.85)');x.fillStyle=cg;x.beginPath();x.moveTo(-S*.35,0);x.lineTo(0,-h);x.lineTo(S*.35,0);x.fill()}x.restore()}}
+ if(B.key==='ore'){for(let k=0;k<7;k++){const y0=hs(k,3,1)*chh,amp=S*(1+hs(k,3,2)*3),th=S*(.8+hs(k,3,3)*1.6);x.fillStyle=k%2?'rgba(0,0,0,.18)':'rgba(255,255,255,.05)';x.beginPath();x.moveTo(0,y0);for(let px=0;px<=cw;px+=S*2)x.lineTo(px,y0+Math.sin(px*.01+k)*amp);for(let px=cw;px>=0;px-=S*2)x.lineTo(px,y0+th+Math.sin(px*.01+k)*amp);x.fill()}
+  const ores=[['#8a4a2a','#b0643a'],['#c8702a','#3f8f6a'],['#e8e6df','#ffffff']];for(let k=0;k<5;k++){const o=ores[k%3];let px=0,py=hs(k,5,1)*chh;x.strokeStyle=o[0];x.lineWidth=S*(.5+hs(k,5,2)*.8);x.beginPath();x.moveTo(px,py);while(px<cw){px+=S*2;py+=(hs(k,px,3)-.5)*S*2.2;x.lineTo(px,py)}x.stroke();
+   x.fillStyle=o[1];for(let j=0;j<W;j++){const fx=hs(k,j,4)*cw,fy=py+(hs(k,j,5)-.5)*S*6;x.fillRect(fx,fy,S*.35,S*.35)}}
+  const hg=x.createLinearGradient(0,chh*.7,0,chh);hg.addColorStop(0,'rgba(255,80,20,0)');hg.addColorStop(1,'rgba(255,90,30,.18)');x.fillStyle=hg;x.fillRect(0,0,cw,chh)}
+ if(B.key==='river'){for(let k=0;k<W/2;k++){const px=hs(k,2,1)*cw,py=hs(k,2,2)*chh,l=S*(3+hs(k,2,3)*8);x.strokeStyle='rgba(30,22,14,.35)';x.lineWidth=S*.5;x.beginPath();x.moveTo(px,py);x.quadraticCurveTo(px+l*.5,py+S,px+l,py+S*.3);x.stroke()}
+  const sy=chh*.62;const wg=x.createLinearGradient(0,sy-S*3,0,sy+S*3);wg.addColorStop(0,'rgba(40,60,70,0)');wg.addColorStop(.5,'rgba(40,70,90,.55)');wg.addColorStop(1,'rgba(40,60,70,0)');x.fillStyle=wg;x.fillRect(0,sy-S*3,cw,S*6);
+  for(let k=0;k<W/14;k++){const px=hs(k,3,1)*cw,py=hs(k,3,2)*chh,rr=S*(1+hs(k,3,3)*1.2);x.strokeStyle='rgba(230,215,190,.55)';x.lineWidth=S*.25;x.beginPath();for(let a=0;a<TAU*2.2;a+=.25){const q=rr*a/(TAU*2.2);x.lineTo(px+Math.cos(a)*q,py+Math.sin(a)*q)}x.stroke()}}
+ return BG[key]=c}
+window.__deepBG=(cx,X,Y,cw,ch,s,ox,oy)=>{const A=window.__antTK;if(!A)return;const t=A.tk,n=levels();
+ for(let L=1;L<=n;L++){const B=BIOMES[L],y0=Y(top(L)),hh=ROWS()*ch;if(y0>cx.canvas.height||y0+hh<0)continue;
+  // surrounding earth across the whole tank width, then the diggable section
+  const ex0=(0-ox)*s,ew=t.w*s;cx.fillStyle=B.edge;cx.fillRect(ex0,y0,ew,hh);const eg=cx.createLinearGradient(ex0,0,ex0+ew,0);eg.addColorStop(0,'rgba(0,0,0,.55)');eg.addColorStop(.5,'rgba(255,255,255,.02)');eg.addColorStop(1,'rgba(0,0,0,.55)');cx.fillStyle=eg;cx.fillRect(ex0,y0,ew,hh);
+  const bg=bgCanvas(L);cx.globalAlpha=.55;cx.drawImage(bg,ex0,y0,ew,hh);cx.globalAlpha=1;cx.drawImage(bg,X(0),y0,W*cw,hh);
+  cx.strokeStyle='rgba(0,0,0,.6)';cx.lineWidth=Math.max(1,cw*.25);cx.strokeRect(X(0),y0,W*cw,hh);
+  // seam between levels + label + depth ruler
+  cx.fillStyle='rgba(0,0,0,.55)';cx.fillRect(ex0,y0-Math.max(1,ch*.25),ew,Math.max(2,ch*.5));
+  cx.font=`900 ${Math.max(10,Math.min(22,ch*1.6))}px system-ui`;cx.fillStyle='rgba(230,245,255,.85)';cx.textAlign='left';cx.fillText(`DEEP ${L} · ${B.name.toUpperCase()}`,ex0+Math.max(6,cw),y0+Math.max(14,ch*2.2));
+  const rx=ex0+ew-Math.max(10,cw*1.2);cx.strokeStyle='rgba(220,240,255,.5)';cx.lineWidth=1;cx.beginPath();cx.moveTo(rx,y0);cx.lineTo(rx,y0+hh);for(let k=0;k<=ROWS();k+=5){const yy=y0+k*ch;cx.moveTo(rx,yy);cx.lineTo(rx-(k%10?4:9),yy)}cx.stroke()}
+ // tunnel through the tank floor and stand where the colony broke through
+ const yA=(t.sy+t.sh-oy)*s,yB=(t.h-oy)*s;for(let x=0;x<W;x++){if(!g[(HT-1)*W+x]&&!g[HT*W+x]){const px=X(x);const sg=cx.createLinearGradient(px,0,px+cw,0);sg.addColorStop(0,'#3a2414');sg.addColorStop(.5,'#1a0f08');sg.addColorStop(1,'#3a2414');cx.fillStyle=sg;cx.fillRect(px-cw*.15,yA,cw*1.3,yB-yA);cx.strokeStyle='rgba(255,210,150,.25)';cx.lineWidth=1;cx.strokeRect(px-cw*.15,yA,cw*1.3,yB-yA)}}};
+/* ---------- creature art ---------- */
+function drawFoe(c,f,X,Y,cw,now){const u=Math.max(1.6,cw*.55),px=X(f.x),py=Y(f.y),E=EN[f.kind];c.save();
+ if(f.hit>0){c.shadowColor='rgba(255,60,60,.9)';c.shadowBlur=u*2}
+ const leg=(x0,y0,x1,y1,x2,y2,w,col)=>{c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.lineTo(x2,y2);c.stroke()};c.lineCap='round';c.lineJoin='round';
+ if(f.kind==='centipede'){const seg=13,sp=.42;let pts=[],tr=f.trail.length?f.trail:[[f.x,f.y]],cur=[f.x,f.y],ti=0,lx=-f.dir,ly=0;pts.push([X(cur[0]),Y(cur[1])]);
+  for(let k=1;k<seg;k++){let need=sp;while(need>0){const nx=ti<tr.length?tr[ti]:null;if(nx){const dx=nx[0]-cur[0],dy=nx[1]-cur[1],d=Math.hypot(dx,dy);if(d<1e-4){ti++;continue}if(d<=need){cur=[nx[0],nx[1]];need-=d;lx=dx/d;ly=dy/d;ti++}else{cur=[cur[0]+dx/d*need,cur[1]+dy/d*need];lx=dx/d;ly=dy/d;need=0}}else{cur=[cur[0]+lx*need,cur[1]+ly*need];need=0}}pts.push([X(cur[0]),Y(cur[1])])}
+  for(let k=seg-1;k>=0;k--){const[sx,sy]=pts[k],nx=(pts[k-1]||pts[k])[0]-sx,ny=(pts[k-1]||pts[k])[1]-sy,a=Math.atan2(ny,nx)||0,ph=now*14+k*1.1,r=u*(k===0?1:.85-k*.025);
+   for(const sd of[-1,1]){const lx=Math.cos(a+sd*1.57)*u*1.5,ly=Math.sin(a+sd*1.57)*u*1.5,sw=Math.sin(ph+(sd>0?Math.PI:0))*u*.5;leg(sx,sy,sx+lx*.6+Math.cos(a)*sw,sy+ly*.6+Math.sin(a)*sw,sx+lx+Math.cos(a)*sw*1.4,sy+ly+Math.sin(a)*sw*1.4+u*.3,u*.22,'#b0642a')}
+   const gg=c.createRadialGradient(sx-r*.3,sy-r*.3,r*.1,sx,sy,r*1.2);gg.addColorStop(0,'#e0954a');gg.addColorStop(.6,'#9a4c1c');gg.addColorStop(1,'#4a2008');c.fillStyle=gg;c.beginPath();c.ellipse(sx,sy,r*1.1,r*.8,a,0,TAU);c.fill();c.strokeStyle='rgba(40,15,5,.6)';c.lineWidth=u*.12;c.stroke()}
+  const[hx,hy]=pts[0],p1=pts[1]||pts[0],ha=Math.atan2(hy-p1[1],hx-p1[0]);c.strokeStyle='#d08040';c.lineWidth=u*.18;for(const sd of[-1,1]){c.beginPath();c.moveTo(hx,hy);c.quadraticCurveTo(hx+Math.cos(ha+sd*.4)*u*2,hy+Math.sin(ha+sd*.4)*u*2,hx+Math.cos(ha+sd*.7+Math.sin(now*6)*.2)*u*3.2,hy+Math.sin(ha+sd*.7)*u*3.2);c.stroke()}
+  c.restore();return}
+ c.translate(px,py);c.scale(f.dir,1);const wk=now*12*(E.sp/2);
+ if(f.kind==='larva'){for(let k=0;k<3;k++){const sw=Math.sin(wk+k)*u*.3;leg(u*(1.2-k*.5),0,u*(1.2-k*.5)+sw,u*.6,u*(1.1-k*.5)+sw,u*1,u*.2,'#6a4a2a')}
+  for(let k=6;k>=0;k--){const x=-k*u*.55+Math.sin(wk*.5+k)*u*.05,r=u*(.75-k*.05);const gg=c.createRadialGradient(x,-r*.3,0,x,0,r);gg.addColorStop(0,'#e8d2a8');gg.addColorStop(1,'#8a6a42');c.fillStyle=gg;c.beginPath();c.ellipse(x,0,r*.7,r,0,0,TAU);c.fill();c.strokeStyle='rgba(80,50,20,.5)';c.lineWidth=u*.08;c.stroke()}
+  c.fillStyle='#2a1508';c.beginPath();c.ellipse(u*.9,0,u*.55,u*.5,0,0,TAU);c.fill();c.strokeStyle='#1a0a02';c.lineWidth=u*.2;c.beginPath();c.moveTo(u*1.3,-u*.2);c.quadraticCurveTo(u*1.9,-u*.4,u*1.8,u*.1);c.moveTo(u*1.3,u*.2);c.quadraticCurveTo(u*1.9,u*.4,u*1.8,-u*.1);c.stroke()}
+ else if(f.kind==='cricket'){const hop=Math.max(0,Math.sin(wk*.6))*u*.6;c.translate(0,-hop);c.strokeStyle='#5a3a1a';c.lineWidth=u*.35;c.beginPath();c.moveTo(-u*.6,0);c.lineTo(-u*1.4,-u*1.6);c.lineTo(-u*2.6,u*.9);c.stroke();c.lineWidth=u*.15;leg(u*.2,u*.3,u*.6,u*.9,u*.4,u*1.2,u*.15,'#6a4422');leg(u*.7,u*.3,u*1.1,u*.9,u*1.3,u*1.2,u*.15,'#6a4422');
+  const gg=c.createLinearGradient(0,-u,0,u);gg.addColorStop(0,'#c9a878');gg.addColorStop(1,'#6a4a28');c.fillStyle=gg;c.beginPath();c.moveTo(-u*1.6,u*.3);c.quadraticCurveTo(-u*.6,-u*1.4,u*1.1,-u*.3);c.quadraticCurveTo(u*1.4,u*.5,u*.6,u*.6);c.lineTo(-u*1.6,u*.5);c.fill();
+  c.strokeStyle='rgba(60,35,15,.6)';c.lineWidth=u*.08;for(let k=0;k<4;k++){c.beginPath();c.moveTo(-u*1.2+k*u*.5,u*.4);c.quadraticCurveTo(-u*1+k*u*.5,-u*.5,-u*.8+k*u*.5,-u*.7);c.stroke()}
+  c.strokeStyle='rgba(210,180,140,.8)';c.lineWidth=u*.07;for(const sd of[0,1]){c.beginPath();c.moveTo(u*1.1,-u*.2);c.quadraticCurveTo(u*3,-u*(2+sd)+Math.sin(now*5+sd)*u*.6,u*(4.6-sd*.6),-u*(.5+sd*1.4));c.stroke()}}
+ else if(f.kind==='pseudo'){for(let k=0;k<4;k++){const sw=Math.sin(wk+k*1.3)*u*.2;for(const sd of[-1,1])leg(-u*.3+k*u*.25,sd*u*.3,-u*.6+k*u*.4+sw,sd*u*.9,-u*.8+k*u*.45+sw,sd*u*1.2,u*.12,'#7a3a1a')}
+  const gg=c.createRadialGradient(-u*.2,-u*.2,0,0,0,u*1.1);gg.addColorStop(0,'#c06a3a');gg.addColorStop(1,'#5a2410');c.fillStyle=gg;c.beginPath();c.ellipse(-u*.2,0,u*1,u*.65,0,0,TAU);c.fill();c.strokeStyle='rgba(40,10,0,.5)';c.lineWidth=u*.06;for(let k=1;k<5;k++){c.beginPath();c.moveTo(-u*1.1+k*u*.35,-u*.55);c.lineTo(-u*1.1+k*u*.35,u*.55);c.stroke()}
+  for(const sd of[-1,1]){c.strokeStyle='#6a2a0e';c.lineWidth=u*.22;c.beginPath();c.moveTo(u*.6,sd*u*.25);c.lineTo(u*1.4,sd*u*.9);c.lineTo(u*2,sd*u*.6);c.stroke();c.fillStyle='#4a1a06';c.beginPath();c.ellipse(u*2.2,sd*u*.55,u*.45,u*.28,sd*.4,0,TAU);c.fill();c.strokeStyle='#2a0a00';c.lineWidth=u*.1;c.beginPath();c.moveTo(u*2.5,sd*u*.45);c.lineTo(u*2.9,sd*u*(.3+.15*Math.sin(now*4)));c.stroke()}}
+ else if(f.kind==='gnat'){const glow=.6+.4*Math.sin(now*2+f.x);c.save();c.globalCompositeOperation='lighter';const gl=c.createRadialGradient(0,0,0,0,0,u*4);gl.addColorStop(0,`rgba(90,220,255,${.45*glow})`);gl.addColorStop(1,'rgba(90,220,255,0)');c.fillStyle=gl;c.fillRect(-u*4,-u*4,u*8,u*8);c.restore();
+  for(let k=5;k>=0;k--){const x=-k*u*.45,y=Math.sin(wk*.3+k*.8)*u*.2;c.fillStyle=`rgba(225,245,255,${.55+.1*k/5})`;c.beginPath();c.ellipse(x,y,u*.35,u*.3,0,0,TAU);c.fill()}c.fillStyle='#1a1a1a';c.beginPath();c.arc(u*.35,0,u*.25,0,TAU);c.fill();
+  c.strokeStyle=`rgba(150,240,255,${.4*glow})`;c.lineWidth=.8;for(let k=0;k<4;k++){c.beginPath();c.moveTo(-k*u*.6,u*.2);c.lineTo(-k*u*.6,u*(1.5+hs(k,1,1)*1.5));c.stroke()}}
+ else if(f.kind==='rove'){for(let k=0;k<3;k++){const sw=Math.sin(wk+k*2)*u*.35;for(const sd of[-1,1])leg(u*(.4-k*.45),sd*u*.2,u*(.4-k*.45)+sw,sd*u*.8,u*(.2-k*.45)+sw,sd*u*1.1,u*.12,'#141414')}
+  c.save();c.rotate(-.05);const ab=c.createLinearGradient(-u*2.6,0,0,0);ab.addColorStop(0,'#2a2a2a');ab.addColorStop(1,'#0a0a0a');c.fillStyle=ab;c.beginPath();c.moveTo(0,-u*.4);c.quadraticCurveTo(-u*1.6,-u*.6,-u*2.4,-u*1.3+Math.sin(now*3)*u*.15);c.quadraticCurveTo(-u*2.2,-u*.2,-u*1.4,u*.3);c.lineTo(0,u*.35);c.fill();c.restore();
+  c.fillStyle='#3a1e0e';c.beginPath();c.ellipse(u*.15,0,u*.55,u*.45,0,0,TAU);c.fill();c.fillStyle='#0c0c0c';c.beginPath();c.ellipse(u*.9,0,u*.5,u*.42,0,0,TAU);c.fill();c.strokeStyle='#5a2a10';c.lineWidth=u*.13;c.beginPath();c.moveTo(u*1.3,-u*.15);c.quadraticCurveTo(u*1.8,-u*.4,u*1.75,-u*.05);c.moveTo(u*1.3,u*.15);c.quadraticCurveTo(u*1.8,u*.4,u*1.75,u*.05);c.stroke();c.fillStyle='rgba(255,255,255,.25)';c.beginPath();c.ellipse(u*.1,-u*.2,u*.3,u*.1,0,0,TAU);c.fill()}
+ else if(f.kind==='army'){for(let m=0;m<3;m++){c.save();c.translate(-m*u*2.4,(m%2?1:-1)*u*.5*(m?1:0));const s2=m?.8:1;c.scale(s2,s2);
+   for(let k=0;k<3;k++){const sw=Math.sin(wk+k*2+m)*u*.4;for(const sd of[-1,1])leg(-u*.2+k*u*.25,sd*u*.15,-u*.3+k*u*.5+sw,sd*u*.9,-u*.5+k*u*.6+sw,sd*u*1.3,u*.13,'#5a2a12')}
+   c.fillStyle='#7a3a1a';c.beginPath();c.ellipse(-u*1,0,u*.75,u*.55,0,0,TAU);c.fill();c.fillStyle='#8a4420';c.beginPath();c.ellipse(-u*.05,0,u*.45,u*.3,0,0,TAU);c.fill();c.fillStyle='#a0522a';c.beginPath();c.ellipse(u*.75,0,u*.6,u*.5,0,0,TAU);c.fill();
+   c.strokeStyle='#3a1606';c.lineWidth=u*.16;c.beginPath();c.moveTo(u*1.2,-u*.2);c.quadraticCurveTo(u*2.1,-u*.7,u*1.9,u*.05);c.moveTo(u*1.2,u*.2);c.quadraticCurveTo(u*2.1,u*.7,u*1.9,-u*.05);c.stroke();c.lineWidth=u*.08;c.beginPath();c.moveTo(u*1,-u*.3);c.lineTo(u*1.6,-u*1.1+Math.sin(now*6+m)*u*.2);c.stroke();c.restore()}}
+ else if(f.kind==='springs'){for(let k=0;k<14;k++){const a=hs(k,1,f.L)*TAU,rr=u*(.6+hs(k,2,1)*2.2),hop=Math.max(0,Math.sin(now*7+k*1.7))*u*.9;c.fillStyle=k%3?'rgba(210,215,220,.95)':'rgba(170,180,190,.95)';c.beginPath();c.ellipse(Math.cos(a+now*.4)*rr,Math.sin(a+now*.4)*rr*.6-hop,u*.3,u*.18,a,0,TAU);c.fill()}}
+ else if(f.kind==='mite'){for(let k=0;k<4;k++){const sw=Math.sin(wk*1.5+k)*u*.2;for(const sd of[-1,1])leg(u*(.3-k*.2),sd*u*.2,u*(.4-k*.3)+sw,sd*u*.8,u*(.5-k*.35)+sw,sd*u*1.1,u*.1,'#a02a10')}
+  const gg=c.createRadialGradient(-u*.2,-u*.25,0,0,0,u*.8);gg.addColorStop(0,'#ff8a5a');gg.addColorStop(1,'#a01a08');c.fillStyle=gg;c.beginPath();c.ellipse(0,0,u*.75,u*.6,0,0,TAU);c.fill();c.fillStyle='rgba(255,255,255,.4)';c.beginPath();c.arc(-u*.25,-u*.25,u*.15,0,TAU);c.fill()}
+ c.restore();
+ // health bar
+ if(f.hp<f.hp0){const w=u*3,hh=Math.max(2,u*.25);c.fillStyle='rgba(0,0,0,.6)';c.fillRect(px-w/2,py-u*2.4,w,hh);c.fillStyle='#ff5a4a';c.fillRect(px-w/2,py-u*2.4,w*Math.max(0,f.hp/f.hp0),hh)}}
+/* ---------- overlay: ambient life, lighting, enemies ---------- */
+let lastT=0,drips=[],bugs=[],dark=null;
+function overlay(){const A=window.__antTK;if(!A||!levels()||!ants.length)return;bindTap();const t=A.tk,c=A.tc.getContext('2d'),w=A.tc.width,h=A.tc.height,vw=t.w/Z,s=w/vw,ox=A.cam.x-vw/2,oy=A.cam.y-t.h/Z/2,kx=t.sw/W,ky=t.sh/(HT-SURF),X=x=>(t.sx+x*kx-ox)*s,Y=y=>(IY(t,y)-oy)*s,cw=kx*s,ch=ky*s;
+ const now=performance.now()/1000,dt=Math.min(.05,lastT?now-lastT:.016);lastT=now;const q=Q();
+ for(let L=1;L<=levels();L++){const B=BIOMES[L],y0=Y(top(L)),hh=ROWS()*ch;if(y0>h||y0+hh<0)continue;const F=feats(L),a=top(L),b=bot(L);
+  c.save();c.beginPath();c.rect(X(0),y0,W*cw,hh);c.clip();
+  if(B.key==='root'){if(bugs.length<Math.round(4*q)){const cand=[];for(let k=0;k<40;k++){const x=1+((rnd()*(W-2))|0),y=a+((rnd()*ROWS())|0);if(!g[y*W+x]&&g[(y+1)*W+x])cand.push([x,y])}if(cand.length){const p=cand[0];bugs.push({x:p[0]+.5,y:p[1]+.8,d:rnd()<.5?1:-1,L})}}
+   for(const bg of bugs){if(bg.L!==L)continue;const nx=bg.x+bg.d*dt*.6,cx0=nx|0,cy0=bg.y|0;if(cx0<1||cx0>W-2||g[cy0*W+cx0]||!g[(cy0+1)*W+cx0])bg.d*=-1;else bg.x=nx;const px=X(bg.x),py=Y(bg.y),u=Math.max(1.4,cw*.35);c.fillStyle='#6e7176';c.beginPath();c.ellipse(px,py,u*1.3,u*.8,0,Math.PI,0);c.fill();c.strokeStyle='rgba(30,30,30,.6)';c.lineWidth=.7;for(let k=1;k<5;k++){c.beginPath();c.moveTo(px-u*1.3+k*u*.52,py);c.lineTo(px-u*1.3+k*u*.52,py-u*.75);c.stroke()}}}
+  if(B.key==='ore'){for(const p of F.crystal){if(!g[p[1]*W+p[0]])continue;const tw=Math.max(0,Math.sin(now*3+p[0]*1.7+p[1]));const px=X(p[0]+.5),py=Y(p[1]+.5),r=cw*.5;c.fillStyle='rgba(190,240,255,.9)';c.beginPath();c.moveTo(px,py-r);c.lineTo(px+r*.5,py);c.lineTo(px,py+r);c.lineTo(px-r*.5,py);c.fill();if(tw>.85){c.strokeStyle=`rgba(255,255,255,${tw})`;c.lineWidth=1;c.beginPath();c.moveTo(px-r*1.6,py);c.lineTo(px+r*1.6,py);c.moveTo(px,py-r*1.6);c.lineTo(px,py+r*1.6);c.stroke()}}
+   for(const p of F.ore){if(!g[p[1]*W+p[0]])continue;if(Math.sin(now*2.3+p[0]*3.1+p[1])>.94){c.fillStyle='rgba(255,230,160,.9)';c.beginPath();c.arc(X(p[0]+.5),Y(p[1]+.5),cw*.18,0,TAU);c.fill()}}
+   c.fillStyle=`rgba(255,120,60,${.05+.03*Math.sin(now*.8)})`;c.fillRect(X(0),y0+hh*.75,W*cw,hh*.25)}
+  if(B.key==='river'){const sy=Y(a+ROWS()*.62);c.strokeStyle='rgba(150,210,240,.35)';c.lineWidth=Math.max(1,ch*.18);for(let k=0;k<Math.round(10*q);k++){const x0=((now*18+k*37)%(W+10))-5,len=3+hs(k,1,1)*5;c.beginPath();c.moveTo(X(x0),sy+(hs(k,2,1)-.5)*ch*3);c.lineTo(X(x0+len),sy+(hs(k,2,1)-.5)*ch*3+Math.sin(now+k)*ch*.3);c.stroke()}}
+  // drips from tunnel ceilings (grotto and river)
+  if((B.key==='glow'||B.key==='river')&&rnd()<dt*6*q){for(let k=0;k<20;k++){const x=1+((rnd()*(W-2))|0),y=a+((rnd()*ROWS())|0);if(!g[y*W+x]&&g[(y-1)*W+x]){drips.push({x:x+.3+rnd()*.4,y:y+.05,v:0,L,hang:.6+rnd()});break}}}
+  for(let i=drips.length-1;i>=0;i--){const d=drips[i];if(d.L!==L)continue;if(d.hang>0){d.hang-=dt}else{d.v+=12*dt;d.y+=d.v*dt}const cy0=Math.floor(d.y+.15);if(cy0>=H||g[cy0*W+(d.x|0)]){for(let k=0;k<3;k++)parts.push({x:d.x,y:d.y,vx:(rnd()-.5)*2,vy:-rnd()*2,g:8,t:.35,T:.35,col:'170,225,255',r:.09});drips.splice(i,1);continue}
+   c.fillStyle='rgba(185,230,255,.9)';c.beginPath();c.ellipse(X(d.x),Y(d.y),Math.max(1,cw*.1),Math.max(1.4,cw*(d.hang>0?.12:.18)),0,0,TAU);c.fill()}
+  c.restore();
+  // Glow Grotto lighting: dark cave lit only by fungi, pools and the ants they touch
+  if(B.key==='glow'){const x0=Math.max(0,X(0)|0),yy0=Math.max(0,y0|0),ww=Math.min(w,X(W))-x0,hh2=Math.min(h,y0+hh)-yy0;if(ww>0&&hh2>0){
+   if(!dark||dark.width!==w||dark.height!==h){dark=document.createElement('canvas');dark.width=w;dark.height=h}const d=dark.getContext('2d');d.globalCompositeOperation='source-over';d.clearRect(0,0,w,h);d.fillStyle='rgba(3,4,14,.72)';d.fillRect(x0,yy0,ww,hh2);d.globalCompositeOperation='destination-out';
+   const lights=[];for(const p of F.glow){const op=!g[p[1]*W+p[0]];lights.push([X(p[0]+.5),Y(p[1]+.5),cw*(4+p[2]*3)*(op?.5:1),p[2]])}
+   for(let y=a;y<b;y++)for(let x=0;x<W;x++)if(!g[y*W+x]&&y+1<H&&g[(y+1)*W+x]&&hs(x,y,31)>.93)lights.push([X(x+.5),Y(y+.9),cw*3,.5]);
+   for(const l of lights){const gr=d.createRadialGradient(l[0],l[1],0,l[0],l[1],l[2]);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(1,'rgba(0,0,0,0)');d.fillStyle=gr;d.fillRect(l[0]-l[2],l[1]-l[2],l[2]*2,l[2]*2)}
+   c.drawImage(dark,0,0);c.save();c.beginPath();c.rect(X(0),y0,W*cw,hh);c.clip();c.globalCompositeOperation='lighter';
+   for(const p of F.glow){if(g[p[1]*W+p[0]]===0&&p[2]<.5)continue;const px=X(p[0]+.5),py=Y(p[1]+.5),pulse=.7+.3*Math.sin(now*1.6+p[2]*9),col=p[2]>.5?'80,255,200':'90,170,255';
+    const gr=c.createRadialGradient(px,py,0,px,py,cw*2.6);gr.addColorStop(0,`rgba(${col},${.42*pulse})`);gr.addColorStop(1,`rgba(${col},0)`);c.fillStyle=gr;c.fillRect(px-cw*2.6,py-cw*2.6,cw*5.2,cw*5.2);
+    c.fillStyle=`rgba(${col},${.9*pulse})`;for(let k=0;k<3;k++){const fx=px+(k-1)*cw*.45,fy=py+(k%2)*cw*.2;c.beginPath();c.ellipse(fx,fy-cw*.2,cw*.32,cw*.18,0,Math.PI,0);c.fill();c.fillRect(fx-cw*.05,fy-cw*.2,cw*.1,cw*.35)}}
+   for(let y=a;y<b;y++)for(let x=0;x<W;x++)if(!g[y*W+x]&&y+1<H&&g[(y+1)*W+x]&&hs(x,y,31)>.93){const px=X(x+.5),py=Y(y+.9);c.fillStyle=`rgba(60,170,255,${.35+.1*Math.sin(now*2+x)})`;c.beginPath();c.ellipse(px,py,cw*1.1,ch*.25,0,0,TAU);c.fill()}
+   for(const an of ants){if(levelOf(an.y)!==2)continue;let lit=0;for(const p of F.glow)if(Math.abs(p[0]-an.x)<3&&Math.abs(p[1]-an.y)<3){lit=1;break}if(!lit)continue;const px=X(an.x+.5),py=Y(an.y+.5),gr=c.createRadialGradient(px,py,0,px,py,cw*1.4);gr.addColorStop(0,'rgba(120,255,220,.45)');gr.addColorStop(1,'rgba(120,255,220,0)');c.fillStyle=gr;c.fillRect(px-cw*1.4,py-cw*1.4,cw*2.8,cw*2.8)}
+   if(!LOWQ())for(let k=0;k<Math.round(18*q);k++){const sx=X(hs(k,3,1)*W+Math.sin(now*.3+k)*2),sy=y0+((hs(k,4,1)*hh-now*cw*.6*(.5+hs(k,5,1)))%hh+hh)%hh;c.fillStyle=`rgba(150,255,220,${.35+.3*Math.sin(now*3+k)})`;c.beginPath();c.arc(sx,sy,Math.max(.8,cw*.08),0,TAU);c.fill()}
+   c.restore()}}}
+ // enemies + particles
+ c.save();for(const f of foes)drawFoe(c,f,X,Y,cw,now);
+ for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.t-=dt;if(p.t<=0){parts.splice(i,1);continue}p.vy+=p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;c.fillStyle=`rgba(${p.col},${Math.min(1,p.t/p.T)*.85})`;c.beginPath();c.arc(X(p.x),Y(p.y),Math.max(.7,cw*p.r),0,TAU);c.fill()}
+ if(parts.length>Math.round(200*q))parts.splice(0,parts.length-Math.round(200*q));c.restore()}
+const _gd=draw;draw=function(){_gd();try{overlay()}catch(e){if(!window.__deepErr){window.__deepErr=String(e&&e.stack||e);console.warn('deep',e)}}};
+/* ---------- missions + context ---------- */
+const prevX=window.__acfExtra;window.__acfExtra=()=>Object.assign({},prevX?prevX():{},{deep:levels(),deepKills:window.__deepStats.kills,crystals:window.__deepStats.crystals});
+try{window.__acf.addMissions([
+ {id:'d-1',m:'any',ic:'⛏',n:'Through the Floor',d:'Reach 95% capacity with tunnels on the floor to open Deep Level 1: Root Cellar.',rp:12,p:c=>[c.deep||0,1],ok:c=>(c.deep||0)>=1},
+ {id:'d-2',m:'any',ic:'✨',n:'Into the Glow',d:'Open Deep Level 2: the bioluminescent Glow Grotto.',rp:15,p:c=>[c.deep||0,2],ok:c=>(c.deep||0)>=2},
+ {id:'d-3',m:'any',ic:'💎',n:'Ore Miner',d:'Open Deep Level 3: Ore Veins, and mine 5 crystals.',rp:18,p:c=>[Math.min(5,c.crystals||0),5],ok:c=>(c.deep||0)>=3&&(c.crystals||0)>=5},
+ {id:'d-4',m:'any',ic:'🌊',n:'Underground River',d:'Open the deepest level: the Underground River.',rp:20,p:c=>[c.deep||0,4],ok:c=>(c.deep||0)>=4},
+ {id:'d-k',m:'any',ic:'🛡',n:'Deep Defenders',d:'Defeat 5 underground creatures.',rp:12,p:c=>[Math.min(5,c.deepKills||0),5],ok:c=>(c.deepKills||0)>=5}])}catch(e){}
+window.__deep={dbg:()=>({fullT,shaftX,shaftMarks:shaftMarks.slice()}),get levels(){return levels()},open:openLevel,spawn,goLevel,get foes(){return foes},BIOMES,EN,capacity,floorReached};
 })();</script>
 </body></html>
