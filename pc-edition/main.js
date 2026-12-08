@@ -1,4 +1,4 @@
-// Ant Colony Farm - PC Edition (Electron shell). Loads the bundled offline game.
+// Ant Farm Simulator - PC Edition (Electron shell). Loads the bundled offline game.
 const { app, BrowserWindow, Menu, shell } = require('electron');
 const path = require('path');
 
@@ -9,7 +9,7 @@ function createWindow() {
     minWidth: 900,
     minHeight: 600,
     backgroundColor: '#020913',
-    title: 'Ant Colony Farm',
+    title: 'Ant Farm Simulator',
     icon: path.join(__dirname, 'app', 'icon.png'),
     autoHideMenuBar: true,
     webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true }
@@ -24,6 +24,8 @@ function createWindow() {
   });
 }
 
+// Keep saves from installs made under the old name.
+app.setPath('userData', path.join(app.getPath('appData'), 'Ant Colony Farm'));
 Menu.setApplicationMenu(null);
 app.whenReady().then(() => {
   createWindow();

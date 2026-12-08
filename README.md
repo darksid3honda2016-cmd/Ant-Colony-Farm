@@ -1,4 +1,4 @@
-# Ant Colony Farm
+# Ant Farm Simulator
 
 Build, grow and explore a living ant colony, and learn real ant biology while you play.
 
@@ -33,8 +33,8 @@ A quick-start tutorial runs the first time you play. Replay it from **Settings**
 
 A desktop version runs the same game fully offline in its own window (F11 for full screen).
 
-- **Installer:** `Ant Colony Farm Setup 1.0.0.exe` adds Desktop and Start Menu shortcuts.
-- **Portable:** `Ant Colony Farm 1.0.0 Portable.exe` runs without installing.
+- **Installer:** `Ant Farm Simulator Setup 1.0.0.exe` adds Desktop and Start Menu shortcuts.
+- **Portable:** `Ant Farm Simulator 1.0.0 Portable.exe` runs without installing.
 
 The installers are too large for the repository, so build them from `pc-edition/`:
 
@@ -57,7 +57,7 @@ The finished files appear in `pc-edition/dist/`. Windows may warn on first launc
 
 ## Credits
 
-- Game design and artwork direction: the Ant Colony Farm creator. Queen, spider, egg, larva and pupa artwork supplied by the creator.
+- Game design and artwork direction: the Ant Farm Simulator creator. Queen, spider, egg, larva and pupa artwork supplied by the creator.
 - Built with Claude (Anthropic) as programming assistant.
 - Ant biology: AntWiki species pages (antwiki.org); Hölldobler & Wilson, *The Ants* (1990); Deborah M. Gordon's harvester ant research. Game numbers are simplified.
 - three.js r128 (MIT licence). All music and sound effects are generated live in the browser.

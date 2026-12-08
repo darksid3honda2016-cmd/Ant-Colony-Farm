@@ -1,0 +1,339 @@
+{
+ "title": "Ant Farm Simulator: Keeper's Handbook",
+ "version": "1.0.5",
+ "chapters": [
+  {
+   "id": "start",
+   "t": "1. Getting Started",
+   "s": [
+    {
+     "h": "Your first minute",
+     "p": [
+      "Pick a species on the start screen. Beginners should start with the Black garden ant: it tolerates a wide moisture range (30–85%) and cool rooms.",
+      "The tank shows the surface (food, weather, spiders) and a cross-section of the soil where your colony lives. Pinch, scroll or use Tank Camera to zoom."
+     ]
+    },
+    {
+     "h": "Auto or Manual",
+     "p": [
+      "With Autonomy ON (Auto mode) the ants plan their own nest, the water tank refills itself below 20%, and the mister holds soil moisture in your species' range.",
+      "Turn Autonomy OFF within the first in-game minute to play Manual. Manual runs earn Manual badges and unlocks, but you run the water, mist, heat and food yourself.",
+      "Tip: the game remembers if a run ever used Auto, so switching back and forth will not earn Manual badges."
+     ]
+    },
+    {
+     "h": "Reading Colony Info",
+     "p": [
+      "Each stat bar turns amber (warning) or red (critical) when it leaves the safe range for your species. Red on sugar, moisture or temperature means ants are losing health right now."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "queen",
+   "t": "2. Keeping the Queen Alive Longer",
+   "s": [
+    {
+     "h": "Why queens die",
+     "p": [
+      "The colony ends when the last queen dies. A queen loses health fast when any of these happen:",
+      "• Sugar reaches 0.",
+      "• Soil moisture falls below 8%.",
+      "• Temperature rises more than 6°C above the species maximum, or falls more than 10°C below the minimum.",
+      "• Manual mode only: soil moisture stays above the species maximum (over-watering). The wetter it gets, the faster the damage, up to 3× faster. Queens lose health at half the workers' rate."
+     ]
+    },
+    {
+     "h": "Feed her first",
+     "p": [
+      "A queen eats about 3× more sugar than a worker and also burns protein. Keep sugar above a quarter of storage at all times.",
+      "She lays only when sugar is at least 3 and protein at least 2, and when there is room in the colony. Protein is the brake on growth: no protein, no eggs."
+     ]
+    },
+    {
+     "h": "Keep her room stable",
+     "p": [
+      "Auto mode does this for you: at the start, workers dig a shaft to a deep royal chamber on the side away from the entrance, mark it as the Nursery, and the queen settles there. If a new entrance is ever dug close to her, she moves to a safer chamber. In Manual mode you choose where her chamber goes.",
+      "Build a Nursery in a deep chamber away from the entrance. The queen lays there, and steady deep soil buffers heat swings.",
+      "Spiders hunt on the surface only. Queens stay underground and are never caught by spiders, so a deep nest is the safest nest."
+     ]
+    },
+    {
+     "h": "Old age",
+     "p": [
+      "Queens age. Late in life her fertility drops (to as little as 25%) and her health slowly declines. Harvester queens live longest, then Black garden ants, then Leafcutters; most other species are shorter-lived.",
+      "To keep the line going after an old queen, grow the colony to maturity: mature colonies raise new queens (gynes) for a nuptial flight, and some species can bud off satellite nests."
+     ]
+    },
+    {
+     "h": "Queen checklist",
+     "p": [
+      "✔ Sugar never at 0.",
+      "✔ Protein topped up so she keeps laying.",
+      "✔ Temperature inside the species range (use the heat lamp or Auto heat).",
+      "✔ Moisture inside the range: mist small amounts, never flood.",
+      "✔ Nursery deep in the nest."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "brood",
+   "t": "3. Eggs, Larvae and Pupae",
+   "s": [
+    {
+     "h": "Development",
+     "p": [
+      "Brood moves egg → larva → pupa → new worker. Base stage lengths are 15, 30 and 20 time units, scaled by species (army and pavement ants are fast; bullet and carpenter ants are slow)."
+     ]
+    },
+    {
+     "h": "What speeds or stalls it",
+     "p": [
+      "• Temperature in range: full speed. Slightly cold: 70%. Very cold (6°C+ under the minimum): 30%. Too hot: 50%.",
+      "• Moisture outside the species range halves brood speed.",
+      "• Larvae eat protein. With protein at 0, larvae stop growing completely.",
+      "• Nurse workers speed up brood care but also use protein."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "water",
+   "t": "4. Water, Moisture and Misting",
+   "s": [
+    {
+     "h": "The water tank",
+     "p": [
+      "The tank feeds the soil. Soil dries slowly on its own, faster above 28°C. Rain adds moisture gradually.",
+      "Auto mode: the tank refills itself whenever it drops below 20%. Manual mode: use 🚰 Refill tank yourself."
+     ]
+    },
+    {
+     "h": "The mister",
+     "p": [
+      "🌫 Mist: AUTO starts misting when moisture falls below your species' minimum and stops at the ideal value (about the middle of the range). It never mists if the soil is already too wet.",
+      "🌫 Mist: MANUAL shows a Mist +3% button. Each tap uses 2 water and adds 3% moisture. Hold your pointer over it to see the target range.",
+      "💧 Water nest is a big splash (+20% moisture for 10 water). Use it only in emergencies; it easily overshoots the range for dry-soil species."
+     ]
+    },
+    {
+     "h": "Golden rule",
+     "p": [
+      "Mist little and often. Over-watering hurts ants in Manual mode, and dry-soil species (harvester and honeypot ants) have low maximums."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "heat",
+   "t": "5. Temperature and the Heat Lamp",
+   "p_note": "",
+   "s": [
+    {
+     "h": "How heat works",
+     "p": [
+      "Room temperature follows the day: cooler at night, warmer at midday, shifted by weather. The heat lamp adds about +6°C, warming up gradually.",
+      "Auto heat switches the lamp on when the tank gets within 0.75°C of your species' minimum and off again 2°C higher, so it does not flicker."
+     ]
+    },
+    {
+     "h": "Tips",
+     "p": [
+      "Tropical species (leafcutter, army, weaver, bullet ants) need at least 22°C; keep Auto heat on overnight.",
+      "Desert harvesters want 25–40°C. Winter-hardy pavement ants are happy from 14°C.",
+      "Heat also dries the soil faster, so watch moisture when the lamp is on."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "food",
+   "t": "6. Food and Foraging",
+   "s": [
+    {
+     "h": "Sugar and protein",
+     "p": [
+      "Sugar is fuel for every ant. Protein lets the queen lay and larvae grow. Foragers bring food from the surface automatically; 🍯 Sugar and 🍗 Protein buttons top up storage by hand.",
+      "Build Pantry rooms to raise storage capacity."
+     ]
+    },
+    {
+     "h": "Species specials",
+     "p": [
+      "Black garden and honeypot ants farm aphids for a steady sugar trickle while moisture is above 30%.",
+      "Leafcutters carry leaves to grow fungus, which they eat. Fungus dies if moisture falls below 25%, so leafcutters must stay damp.",
+      "Harvesters collect and store seeds in granaries."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "threats",
+   "t": "7. Threats: Spiders, Weather, Floods",
+   "s": [
+    {
+     "h": "Spiders",
+     "p": [
+      "Spiders walk across the surface and pick off workers outside the nest. Zodarion spiders are specialist ant hunters and are 40% deadlier.",
+      "Tap a spider to scare it away. Soldiers and nearby workers fight back; species with high defense (bullet, harvester, army ants) lose far fewer ants. Barracks rooms with guards wear spiders down.",
+      "Spiders cannot appear again for a while after one has visited."
+     ]
+    },
+    {
+     "h": "Weather and floods",
+     "p": [
+      "Weather changes every few in-game hours. Rain adds moisture, heat waves dry the nest, storms can flood low tunnels.",
+      "During rain, watch moisture for wet-sensitive species and switch the mister to AUTO."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "build",
+   "t": "8. Building the Nest",
+   "s": [
+    {
+     "h": "Colony Tools",
+     "p": [
+      "⛏ Dig: drag across soil to mark tunnels; workers excavate them.",
+      "🥚 Nursery: paint inside dug chambers. The queen lays here.",
+      "🍯 Pantry: storage rooms that raise food capacity.",
+      "🧹 Erase: remove markings. ✋ Pan: move the camera and tap ants to inspect them."
+     ]
+    },
+    {
+     "h": "Good layout",
+     "p": [
+      "Entrance → short main shaft → nursery deep and central → pantries near the shaft. Leave room to grow: the colony can only hold as many ants as its open space allows."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "growth",
+   "t": "9. Growing and Maturing",
+   "s": [
+    {
+     "h": "Life cycle",
+     "p": [
+      "Workers age and eventually die of old age, so a colony must keep breeding just to stay the same size. Hungry or exhausted workers lose health too.",
+      "At maturity the colony raises winged males and new queens for a nuptial flight. Some species bud: workers and brood leave to found a satellite nest when food is plentiful."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "goals",
+   "t": "10. Missions, Badges and Unlocks",
+   "s": [
+    {
+     "h": "Progress",
+     "p": [
+      "Missions & Achievements lists milestones (Surviving, Thriving at 100 ants and more), missions, a daily challenge and unlocks. Separate Auto-mode missions exist, and Manual badges are only awarded to true Manual runs.",
+      "Discovering species facts fills your Species Journal and unlocks each species' full Field Guide profile."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "species",
+   "t": "11. Species Quick Reference",
+   "table": {
+    "head": [
+     "Species",
+     "Temp °C",
+     "Moisture %",
+     "Notes"
+    ],
+    "rows": [
+     [
+      "Black garden ant (Lasius niger)",
+      "16–30",
+      "30–85",
+      "Best for beginners. Aphid sugar."
+     ],
+     [
+      "Black carpenter ant (Camponotus pennsylvanicus)",
+      "18–30",
+      "45–90",
+      "Big, tough, slow breeder."
+     ],
+     [
+      "Red imported fire ant (Solenopsis invicta)",
+      "20–36",
+      "30–85",
+      "Fast and hungry."
+     ],
+     [
+      "Leafcutter ant (Atta cephalotes)",
+      "22–30",
+      "50–95",
+      "Fungus farmer. Keep warm and damp."
+     ],
+     [
+      "Red harvester ant (Pogonomyrmex barbatus)",
+      "25–40",
+      "10–60",
+      "Desert. Easy to over-water. Long-lived queen."
+     ],
+     [
+      "Big-headed ant (Pheidole dentata)",
+      "20–34",
+      "25–80",
+      "Fast growth, soldier majors."
+     ],
+     [
+      "Acrobat ant (Crematogaster lineolata)",
+      "18–32",
+      "35–85",
+      "Defensive, sweet tooth."
+     ],
+     [
+      "Pavement ant (Tetramorium immigrans)",
+      "14–30",
+      "25–80",
+      "Tolerates cold. Several queens."
+     ],
+     [
+      "Honeypot ant (Myrmecocystus mexicanus)",
+      "22–38",
+      "15–60",
+      "Dry-soil. Stores sugar in repletes."
+     ],
+     [
+      "Army ant (Eciton burchellii)",
+      "22–32",
+      "55–95",
+      "Fast breeder. Tropical and wet."
+     ],
+     [
+      "Weaver ant (Oecophylla smaragdina)",
+      "22–34",
+      "55–90",
+      "Tropical. Humid air needed."
+     ],
+     [
+      "Bullet ant (Paraponera clavata)",
+      "22–32",
+      "60–95",
+      "Expert. Slow breeding, superb defense."
+     ]
+    ]
+   }
+  },
+  {
+   "id": "saves",
+   "t": "12. Saving and Settings",
+   "s": [
+    {
+     "h": "Saves",
+     "p": [
+      "The game saves automatically in your browser or PC app. Use Backup to copy a save code (ACF2…) and restore it on another device.",
+      "Settings: difficulty, graphics quality and text size. Low graphics helps older phones."
+     ]
+    }
+   ]
+  }
+ ]
+}
