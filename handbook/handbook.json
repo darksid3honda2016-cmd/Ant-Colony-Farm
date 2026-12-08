@@ -1,6 +1,6 @@
 {
  "title": "Ant Farm Simulator: Keeper's Handbook",
- "version": "1.0.5",
+ "version": "1.1.1",
  "chapters": [
   {
    "id": "start",
@@ -331,6 +331,14 @@
      "p": [
       "The game saves automatically in your browser or PC app. Use Backup to copy a save code (ACF2…) and restore it on another device.",
       "Settings: difficulty, graphics quality and text size. Low graphics helps older phones."
+     ]
+    },
+    {
+     "h": "Graphics quality",
+     "p": [
+      "The PC app (installer or portable .exe) runs Ultra graphics: sharper supersampled rendering, more condensation, mist and dust particles, longer scent trails, extra heat shimmer and fungus detail, and macro depth-of-field from 190% zoom.",
+      "Desktop browsers run High. Phones and tablets run a lighter Mobile tier (fewer particles, no trails or zoom blur) to stay smooth and save battery.",
+      "Turning on battery saver in Settings drops any device to Low."
      ]
     }
    ]
