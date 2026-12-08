@@ -3195,7 +3195,7 @@ const pz=$('panZoom');if(pz)pz.innerHTML='👆 Pan / Zoom · tap an ant';
 const STG=['Egg','Larva','Pupa'];
 const baseDraw=draw;draw=function(){baseDraw();if(!st||typeof SP==='undefined')return;try{const A=window.__antTK,t=A.tk,c=A.tc.getContext('2d'),w=A.tc.width,vw=t.w/Z,s=w/vw,ox=A.cam.x-vw/2,oy=A.cam.y-t.h/Z/2,kx=t.sw/W,ky=t.sh/(H-SURF),X=x=>(t.sx+x*kx-ox)*s,Y=y=>(t.sy+(y-SURF)*ky-oy)*s,now=performance.now()/1000;
  if(st.sel&&ants.includes(st.sel)){const a=st.sel,r=kx*s*2.6;c.save();c.strokeStyle='#4dff5a';c.lineWidth=Math.max(1.5,r*.08);c.setLineDash([r*.3,r*.2]);c.lineDashOffset=-now*20;c.beginPath();c.arc(X(a.x),Y(a.y),r,0,6.2832);c.stroke();c.restore()}
- if(Z>=3){c.save();const fs=Math.max(9,Math.min(16,kx*s*.9));c.font=`800 ${fs}px system-ui`;c.textAlign='center';const dev=(LIFE_TXT[SP.sci]||[]);
+ if(Z>=3&&!window.__trNoLabels){c.save();const fs=Math.max(9,Math.min(16,kx*s*.9));c.font=`800 ${fs}px system-ui`;c.textAlign='center';const dev=(LIFE_TXT[SP.sci]||[]);
   const used=[];for(const b of brood.slice(0,60)){const x=X((b.c%W)+.5),y=Y(((b.c/W)|0)-.3);if(x<0||y<0||x>w||y>A.tc.height)continue;const lab=STG[b.st]+(dev[b.st]?' · '+dev[b.st]:'');const tw=c.measureText(lab).width+8;if(used.some(u=>Math.abs(u[0]-x)<(u[2]+tw)/2&&Math.abs(u[1]-y)<fs+6))continue;used.push([x,y,tw]);c.fillStyle='rgba(4,20,37,.75)';c.fillRect(x-tw/2,y-fs,tw,fs+4);c.fillStyle='#5fe3ff';c.fillText(lab,x,y)}c.restore()}
  if(st.alates.length){c.save();for(const a of st.alates){const x=X(a.x),y=Y(a.y),u=kx*s*(a.q?1.1:.8),fl=Math.abs(Math.sin(now*30+a.x));c.fillStyle='rgba(220,240,255,.6)';c.beginPath();c.ellipse(x-u*.2,y-u*(.3+fl*.3),u*.9,u*.28,-.4,0,6.2832);c.fill();c.fillStyle=a.q?'#3a2418':'#1a120c';c.beginPath();c.ellipse(x,y,u*.8,u*.32,0,0,6.2832);c.fill()}c.restore()}
 }catch(e){}};
@@ -3441,7 +3441,7 @@ setInterval(()=>{const ac=ctx();if(!ac||typeof ants==='undefined'||!ants.length)
 <script id="opts">
 (()=>{
 'use strict';
-const $=id=>document.getElementById(id);const KEY='acf-settings';const VERSION='1.0.0';
+const $=id=>document.getElementById(id);const KEY='acf-settings';const VERSION='1.0.1';
 const DEF={perf:'high',text:'1',cb:false,diff:'normal',cocoon:false,decor:{},owned:{},weekly:{wk:'',done:{}}};
 let O=Object.assign({},DEF);try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d)O=Object.assign({},DEF,d,{decor:Object.assign({},d.decor),owned:Object.assign({},d.owned),weekly:Object.assign({wk:'',done:{}},d.weekly)})}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(O))}catch(e){}};
@@ -3550,4 +3550,43 @@ async function share(){if(typeof SP==='undefined'||!ants.length)return;const S=w
 window.__acfOpts={get settings(){return O},apply,version:VERSION};
 })();
 </script>
+<script id="acf-mist">(()=>{
+// v1.0.1 misting system: auto refill (<20%) in full-auto, hysteresis auto-mister per species, manual mist toggle/button.
+const KEY='acf-mist-mode',$=id=>document.getElementById(id);
+const fullAuto=()=>localStorage.getItem('antFullAuto')!=='false';
+let mode='auto';try{mode=localStorage.getItem(KEY)==='manual'?'manual':'auto'}catch(e){}
+let misting=false,mistT=0,refilling=false;
+const band=()=>{const lo=SP.m0,hi=SP.m1;return{lo,hi,ideal:Math.max(lo+4,Math.min(hi-5,(lo+hi)/2))}};
+const css=document.createElement('style');css.textContent=`#acfMist{position:absolute;inset:0;pointer-events:none;z-index:4;opacity:0;transition:opacity .6s;background:radial-gradient(ellipse at 30% 10%,rgba(220,240,255,.35),transparent 55%),radial-gradient(ellipse at 70% 15%,rgba(220,240,255,.3),transparent 50%);animation:acfMistDrift 4s ease-in-out infinite alternate}
+#acfMist.on{opacity:1}@keyframes acfMistDrift{from{background-position:0 0,0 0}to{background-position:40px 12px,-40px 8px}}
+.acfMistBadge{position:absolute;left:10px;bottom:10px;z-index:5;font:700 12px system-ui;color:#bfefff;background:rgba(0,30,50,.7);border:1px solid #5fd8ff;border-radius:10px;padding:3px 8px;pointer-events:none;display:none}.acfMistBadge.on{display:block}`;
+document.head.appendChild(css);
+const host=$('wrap')||cv.parentElement;if(getComputedStyle(host).position==='static')host.style.position='relative';
+const fog=document.createElement('div');fog.id='acfMist';host.appendChild(fog);
+const badge=document.createElement('div');badge.className='acfMistBadge';host.appendChild(badge);
+const tog=document.createElement('button'),mb=document.createElement('button');tog.id='mistToggle';mb.id='mistBtn';
+const ref=typeof autoHeatBtn!=='undefined'?autoHeatBtn:null;
+if(ref){ref.after(tog);tog.after(mb)}else{$('acts').append(tog,mb)}
+function sync(){tog.textContent=mode==='auto'?'🌫 Mist: AUTO':'🌫 Mist: MANUAL';tog.classList.toggle('on',mode==='auto');
+ const b=band();mb.textContent='🌫 Mist +3%';mb.title='Target '+Math.round(b.lo)+'–'+Math.round(b.hi)+'% (ideal '+Math.round(b.ideal)+'%)';
+ mb.style.display=mode==='manual'?'':'none';tog.title='Auto mist keeps soil moisture inside this species\' range'}
+tog.onclick=()=>{mode=mode==='auto'?'manual':'auto';try{localStorage.setItem(KEY,mode)}catch(e){}sync()};
+mb.onclick=()=>{if(R.water<2){say('Tank empty. Refill it.');return}R.water-=2;R.moist=Math.min(100,R.moist+3);mistT=time+.6;
+ const b=band();if(R.moist>=b.lo&&R.moist<=b.hi)say('Moisture '+Math.round(R.moist)+'% · in range');};
+sync();
+const _s=step;step=function(dt){_s(dt);if(typeof R==='undefined'||!R||!SP)return;
+ const auto=fullAuto(),b=band();
+ // Tank auto-refill (full-auto only): triggers below 20%, refills over ~4 s, re-arms once above 20%.
+ if(auto){if(!refilling&&R.water<20){refilling=true;try{say('🚰 Tank low, auto-refilling')}catch(e){}}
+  if(refilling){R.water=Math.min(100,R.water+dt*20);if(R.water>=100)refilling=false}}else refilling=false;
+ // Auto mister: on below species min, off at ideal (hysteresis); never when too wet.
+ if(auto||mode==='auto'){if(!misting&&R.moist<b.lo&&R.water>0)misting=true;
+  if(misting){if(R.moist>=b.ideal||R.water<=0||R.moist>b.hi)misting=false;else{const d=Math.min(R.water,dt*1.2);R.water-=d;R.moist=Math.min(100,R.moist+d*1.5)}}}
+ else misting=false;
+ const on=misting||time<mistT;fog.classList.toggle('on',on);
+ badge.classList.toggle('on',on||refilling);badge.textContent=(on?'🌫 Misting':'')+(on&&refilling?' · ':'')+(refilling?'🚰 Refilling':'');
+};
+const _st=typeof start==='function'?start:null;if(_st)start=function(){const r=_st.apply(this,arguments);misting=false;refilling=false;sync();return r};
+window.__mist={state:()=>({mode,misting,refilling,water:R.water,moist:R.moist,band:band()}),setMode:m=>{mode=m;sync()}};
+})();</script>
 </body></html>
