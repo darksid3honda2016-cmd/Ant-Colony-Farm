@@ -1,6 +1,6 @@
 {
  "title": "Ant Farm Simulator: Keeper's Handbook",
- "version": "1.2.0",
+ "version": "1.3.0",
  "chapters": [
   {
    "id": "start",
@@ -233,8 +233,36 @@
    ]
   },
   {
+   "id": "brain",
+   "t": "10. Colony Intelligence",
+   "s": [
+    {
+     "h": "Your colony learns",
+     "p": [
+      "Ants adapt to what happens to them. The colony remembers predator attacks (which side spiders come from, where underground creatures strike), food raids, brood losses, floods, hunger, heat and cold, and where food is actually found. Old memories fade over a few game-minutes, so the colony keeps re-learning as things change.",
+      "Open Autonomous Nest Architect to see the 🧠 Colony Intelligence box: threat, hunger and temperature-stress bars, the current role mix, and the lessons the colony has learned."
+     ]
+    },
+    {
+     "h": "How it adapts (all modes)",
+     "p": [
+      "Guards move to learned danger spots: the entrance on the side spiders come from, or the hot spot in a deep level where creatures attack.",
+      "Foragers search first where food has been found most often."
+     ]
+    },
+    {
+     "h": "How it adapts (Auto mode)",
+     "p": [
+      "Roles rebalance: more guards when attacks are frequent, more foragers when food runs low, more nurses when there is a lot of brood.",
+      "Deep levels are colonised by choosing the safest, most useful level from experience: nurseries go deep when the tank keeps getting too hot or cold, pantries move away from cave-cricket raids, barracks are built where creatures keep attacking, and nurseries leave the lowest level after a flood.",
+      "In Manual mode you make these building decisions; the ants only use their instincts (guard posts and foraging)."
+     ]
+    }
+   ]
+  },
+  {
    "id": "deep",
-   "t": "10. Going Deeper: Deep Levels",
+   "t": "11. Going Deeper: Deep Levels",
    "s": [
     {
      "h": "How a new level opens",
@@ -306,7 +334,7 @@
   },
   {
    "id": "goals",
-   "t": "11. Missions, Badges and Unlocks",
+   "t": "12. Missions, Badges and Unlocks",
    "s": [
     {
      "h": "Progress",
@@ -319,7 +347,7 @@
   },
   {
    "id": "species",
-   "t": "12. Species Quick Reference",
+   "t": "13. Species Quick Reference",
    "table": {
     "head": [
      "Species",
@@ -405,7 +433,7 @@
   },
   {
    "id": "saves",
-   "t": "13. Saving and Settings",
+   "t": "14. Saving and Settings",
    "s": [
     {
      "h": "Saves",
