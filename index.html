@@ -3234,9 +3234,11 @@ panel.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)retu
 {const h=panel.querySelector('h2');panel.classList.add('cz');h.classList.add('czH');h.setAttribute('role','button');h.tabIndex=0;h.setAttribute('aria-expanded','false');const tg=()=>{const o=panel.classList.toggle('open');h.setAttribute('aria-expanded',o)};h.addEventListener('click',tg);h.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tg()}})}
 setInterval(render,1500);
 /* ---------- field guide overlay ---------- */
+function moistNote(s){const lo=s.m0,hi=s.m1;if(lo==null||hi==null)return'—';const kind=hi<=50?'a dry-soil species from arid ground: over-watering is a real danger':lo>=55?'a humidity lover from damp, tropical soil: let it dry out and brood shrivels':'a moderate-moisture species: keep the soil like a wrung-out sponge';return `Keep soil moisture at <b>${lo}–${hi}%</b> (ideal about ${Math.round(Math.max(lo+4,Math.min(hi-5,(lo+hi)/2)))}%). This is ${kind}. Ants lose water through their cuticle and brood dries out fast, so real keepers mist small amounts often rather than flooding the nest. In Auto mode the mister handles it; in Manual, tap 🌫 Mist +3% and watch the moisture bar.`}
 function guide(sci){const s=SPECIES.find(x=>x.sci===sci);if(!s)return;const b=s.bio||{},L=(typeof LIFE!=='undefined'?LIFE:{})[sci]||{},ks=keysFor(sci),fd=ks.filter(k=>has(sci,k)),full=!!J.guide[sci];
  const d=document.createElement('div');d.id='eduGuide';d.innerHTML=`<div class="box" role="dialog" aria-label="${s.name} field guide"><div style="display:flex;justify-content:space-between;gap:8px"><div><h3>📖 ${s.name}</h3><div class="sci">${s.sci}</div></div><button type="button" style="min-height:32px">✕ Close</button></div>
  <div class="sec">AT A GLANCE</div><ul><li><b>Workers:</b> ${b.w||'—'}</li><li><b>Queen:</b> ${b.qn||'—'}</li><li><b>Colour:</b> ${b.col||'—'}</li><li><b>Range:</b> ${b.range||'—'}</li><li><b>Nest:</b> ${b.nest||'—'}</li><li><b>Diet:</b> ${b.diet||'—'}</li><li><b>Colony:</b> ${b.colony||'—'}</li></ul>
+ <div class="sec">💧 MOISTURE NEEDS</div><div>${moistNote(s)}</div>
  ${full?`<div class="sec">LIFE CYCLE & BEHAVIOUR</div><ul><li><b>Development:</b> ${L.dev||'—'}</li><li><b>Worker lifespan:</b> ${L.wl||'—'}</li><li><b>Queen lifespan:</b> ${L.ql||'—'}</li><li><b>Breeding:</b> ${L.breed||'—'}</li><li><b>Work:</b> ${L.work||'—'}</li><li><b>Castes:</b> ${L.caste||'—'}</li></ul>`:`<div class="sec">🔒 FULL PROFILE</div><div>Discover all ${ks.length} journal facts to unlock the full life-cycle profile. You have ${fd.length}.</div>`}
  <div class="sec">YOUR DISCOVERIES (${fd.length}/${ks.length})</div><ul>${fd.map(k=>`<li><b>${fact(sci,k)[0]}:</b> ${fact(sci,k)[1]}</li>`).join('')||'<li>None yet. Start a colony to discover facts.</li>'}</ul>
  <div class="sec">HOW THE GAME MODELS IT</div><div>${s.tag||''}</div><div class="srcs" style="font:600 10.5px/1.4 system-ui;color:#86a9c0;margin-top:10px">${SRC}</div></div>`;
@@ -3313,6 +3315,7 @@ const STEPS=[
  {t:'Dig tunnels',d:'Open Colony Tools, pick Dig, then drag across the soil. Workers walk over and excavate the cells you mark.',el:'toolsPanel',open:'toolsPanel'},
  {t:'Build a nursery',d:'Pick Nursery and paint inside a dug chamber. The queen lays her eggs there, and brood grows best in warm, steady rooms.',el:'toolsPanel',open:'toolsPanel'},
  {t:'Keep them fed',d:'Watch Colony Info. When sugar, protein or moisture run low, use Colony Care: sugar fuels workers and protein lets the queen lay eggs.',el:'carePanel',open:'carePanel'},
+ {t:'Water and misting',d:'Each species needs its own soil moisture. In Auto mode the tank refills itself below 20% and the mister keeps moisture in range. In Manual, set 🌫 Mist to MANUAL and tap Mist +3% until you reach the target. Too wet hurts your ants!',el:'carePanel',open:'carePanel'},
  {t:'Manual or Auto',d:'With Autonomy ON, ants plan the nest themselves. Turn it OFF within the first in-game minute to play Manual and earn Manual badges and unlocks.',el:'nestAI',open:'nestAI'},
  {t:'Meet your ants',d:'Switch to Pan and tap any ant to see its job, age and health. Real species facts pop up as your colony grows, and collect in the Species Journal.',el:'eduPanel',open:'eduPanel'},
  {t:'Goals and rewards',d:'Missions & Achievements has milestones, missions, a daily challenge and unlocks. Have fun, and keep your queen alive!',el:'acfPanel',open:'acfPanel'}];
@@ -3441,7 +3444,7 @@ setInterval(()=>{const ac=ctx();if(!ac||typeof ants==='undefined'||!ants.length)
 <script id="opts">
 (()=>{
 'use strict';
-const $=id=>document.getElementById(id);const KEY='acf-settings';const VERSION='1.0.2';
+const $=id=>document.getElementById(id);const KEY='acf-settings';const VERSION='1.0.3';
 const DEF={perf:'high',text:'1',cb:false,diff:'normal',cocoon:false,decor:{},owned:{},weekly:{wk:'',done:{}}};
 let O=Object.assign({},DEF);try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d)O=Object.assign({},DEF,d,{decor:Object.assign({},d.decor),owned:Object.assign({},d.owned),weekly:Object.assign({wk:'',done:{}},d.weekly)})}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(O))}catch(e){}};
