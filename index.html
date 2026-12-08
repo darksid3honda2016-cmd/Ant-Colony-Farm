@@ -2606,7 +2606,7 @@ svg.gi{width:30px;height:30px;display:block;filter:drop-shadow(0 2px 2px #000b)}
 #hudInfo .res .ic svg.gi,#hudInfo .dayRow svg.gi,#hudInfo .qcrown svg.gi{width:20px;height:20px}
 #hudInfo .qcrown{font-size:0!important}
 /* jungle leaf frame */
-body{overflow-x:hidden}
+body{overflow-x:hidden;overflow-x:clip}
 #app.v2{position:relative}
 #app.v2>*:not(.leafDeco){position:relative;z-index:1}
 .leafDeco{position:absolute;pointer-events:none;z-index:0;width:120px;height:120px;filter:drop-shadow(0 4px 6px #000c)}
@@ -3224,4 +3224,44 @@ window.__edu={discover,get journal(){return J},guide,reset:()=>{J={found:{},quiz
 })();
 </script>
 <script id="larva-icon">(()=>{const st=document.querySelectorAll('#lifePanel .stage');const sv=st[1]&&st[1].querySelector('svg');{const s0=st[0]&&st[0].querySelector('svg');if(s0&&window.__eggImg){const i=document.createElement('img');i.src=window.__eggImg.src;i.alt='';s0.replaceWith(i)}}{const s2=st[2]&&st[2].querySelector('svg');if(s2&&window.__pupaImg){const i=document.createElement('img');i.src=window.__pupaImg.src;i.alt='';s2.replaceWith(i)}}if(sv&&window.__larvaImg2){const i=document.createElement('img');i.src=window.__larvaImg2.src;i.alt='';sv.replaceWith(i)}})();</script>
+<style id="landscape-css">
+@media (orientation:landscape) and (max-height:560px){
+ html body{overflow-y:visible!important;overflow-x:clip!important}
+ #app.v2.land{max-width:none!important;display:grid!important;grid-template-columns:auto minmax(0,1fr)!important;column-gap:8px;row-gap:6px;align-items:start;padding-top:max(4px,env(safe-area-inset-top))!important;padding-bottom:max(6px,env(safe-area-inset-bottom))!important;padding-left:max(6px,env(safe-area-inset-left))!important;padding-right:max(6px,env(safe-area-inset-right))!important}
+ #app.v2.land>#landLeft{grid-column:1!important;grid-row:1/span 60!important;position:sticky;top:max(4px,env(safe-area-inset-top));align-self:start;display:flex;flex-direction:column;gap:6px;z-index:2}
+ #app.v2.land>*:not(#landLeft):not(.leafDeco){grid-column:2!important;grid-row:auto!important}
+ #app.v2.land .leafDeco{display:none}
+ #app.v2.land #tankFrame{padding:5px 6px;margin:0}
+ #app.v2.land #vitals{padding:5px 8px!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
+ #app.v2.land #vitals .ic{font-size:20px}#app.v2.land #vitals .lbl{font-size:11px}#app.v2.land #vitals .lbl b{font-size:13px}#app.v2.land #vitals .bar{height:7px;margin-top:2px}
+ #app.v2.land #topbar{padding:4px 8px!important}#app.v2.land #brand .t{font-size:clamp(13px,2.1vw,18px)!important;white-space:nowrap}#app.v2.land #topbar{grid-template-columns:auto minmax(0,1fr) auto!important;gap:6px}#app.v2.land #brand{min-width:0;overflow:hidden}#app.v2.land #brand .s{font-size:9px}
+ #app.v2.land #logo img{width:30px;height:30px}
+ #app.v2.land #lowRow3{grid-template-columns:minmax(0,1fr)!important}
+ #app.v2.land #opsRow{grid-template-columns:minmax(0,1fr)!important}
+ #app.v2.land #toolsPanel #tools{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+ #app.v2.land #hudInfo{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #app.v2.land #gamebar{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #app.v2.land #gamebar button{min-height:40px;font-size:14px}
+ #eduInsp{max-height:70%;overflow:auto}
+ #eduPop{left:auto;right:max(10px,env(safe-area-inset-right));transform:translate(0,140%);width:min(380px,48vw)}#eduPop.show{transform:translate(0,0)}
+}
+</style>
+<script id="landscape-layout">
+(()=>{
+ const $=id=>document.getElementById(id),app=$('app');if(!app)return;
+ const mq=matchMedia('(orientation: landscape) and (max-height: 560px)');
+ const left=document.createElement('div');left.id='landLeft';
+ let home=null;
+ function size(){if(!app.classList.contains('land'))return;const t=window.__antTK&&window.__antTK.tk,asp=t?t.w/t.h:1.4,vit=$('vitals'),vh=window.visualViewport?visualViewport.height:innerHeight;
+  const availH=vh-(vit?vit.offsetHeight:46)-40;const w=Math.max(220,Math.min(innerWidth*.62,availH*asp+16));left.style.width=Math.round(w)+'px'}
+ function apply(){const tank=$('tankFrame'),vit=$('vitals');if(!tank)return;
+  if(mq.matches){if(!app.classList.contains('land')){home={tankNext:tank.nextSibling,vitNext:vit?vit.nextSibling:null};app.classList.add('land');app.insertBefore(left,app.firstChild);left.append(tank);if(vit)left.append(vit)}size()}
+  else if(app.classList.contains('land')){app.classList.remove('land');left.style.width='';const anchor=$('lowRow3')||null;app.insertBefore(tank,anchor);if(vit)app.insertBefore(vit,anchor);left.remove()}}
+ (mq.addEventListener?mq.addEventListener('change',apply):mq.addListener(apply));
+ addEventListener('resize',()=>{apply();size()});addEventListener('orientationchange',()=>setTimeout(()=>{apply();size()},250));
+ if(window.visualViewport)visualViewport.addEventListener('resize',size);
+ let lastTk=null;setInterval(()=>{const t=window.__antTK&&window.__antTK.tk;if(t!==lastTk){lastTk=t;size()}},1000);
+ apply();
+})();
+</script>
 </body></html>
