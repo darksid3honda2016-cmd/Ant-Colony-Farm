@@ -1,7 +1,7 @@
 {
   "name": "ant-colony-farm",
   "productName": "Ant Farm Simulator",
-  "version": "1.3.0",
+  "version": "1.3.1",
   "description": "Ant Farm Simulator - PC Edition. Build, grow and explore a living ant colony.",
   "main": "main.js",
   "author": "Ant Farm Simulator",
