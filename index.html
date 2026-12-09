@@ -2027,7 +2027,7 @@ body>h1,body>p,body>#stats,body>#v24top,body>#hb,#hb,#app #stats{display:none!im
   const skyL=X(0),skyR=X(W),skyTop=Y(SURF-25),skyBottom=Y(SURF-1),skyW=Math.max(1,skyR-skyL),skyH=Math.max(1,skyBottom-skyTop);
   if(daylight>.015){
    const sunProgress=(phase-.25)/.5, sx=skyL+skyW*sunProgress, sy=skyTop+skyH*(.68-.48*Math.sin(Math.PI*Math.max(0,Math.min(1,sunProgress))));
-   if(sunProgress>=0&&sunProgress<=1){cx.save();cx.globalCompositeOperation='screen';const glow=cx.createRadialGradient(sx,sy,1,sx,sy,Math.max(18,skyW*.19));glow.addColorStop(0,`rgba(255,221,151,${.18*daylight*ECO.weatherSolar})`);glow.addColorStop(.45,`rgba(255,194,112,${.07*daylight*ECO.weatherSolar})`);glow.addColorStop(1,'rgba(255,184,100,0)');cx.fillStyle=glow;cx.fillRect(skyL,skyTop,skyW,skyH);cx.fillStyle=`rgba(255,226,166,${.55*daylight})`;cx.beginPath();cx.arc(sx,sy,Math.max(3,Math.min(9,skyW*.018)),0,Math.PI*2);cx.fill();cx.restore()}
+   if(sunProgress>=0&&sunProgress<=1){cx.save();cx.fillStyle=`rgba(255,226,166,${.55*daylight})`;cx.beginPath();cx.arc(sx,sy,Math.max(3,Math.min(9,skyW*.018)),0,Math.PI*2);cx.fill();cx.restore()}
   }else{
    const moonX=skyL+skyW*.78,moonY=skyTop+skyH*.28;cx.save();cx.globalAlpha=Math.min(.6,night*.55);cx.fillStyle='#f1e8ce';cx.beginPath();cx.arc(moonX,moonY,Math.max(3,Math.min(7,skyW*.014)),0,Math.PI*2);cx.fill();cx.restore();
    // Subtle neutral night dimming only; preserve the original soil, tunnel and frame colours.
@@ -3479,7 +3479,7 @@ setInterval(()=>{const ac=ctx();if(!ac||typeof ants==='undefined'||!ants.length)
 <script id="opts">
 (()=>{
 'use strict';
-const $=id=>document.getElementById(id);const KEY='acf-settings';const VERSION='1.3.1';
+const $=id=>document.getElementById(id);const KEY='acf-settings';const VERSION='1.3.2';
 const DEF={perf:'high',text:'1',cb:false,diff:'normal',cocoon:false,decor:{},owned:{},weekly:{wk:'',done:{}}};
 let O=Object.assign({},DEF);try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d)O=Object.assign({},DEF,d,{decor:Object.assign({},d.decor),owned:Object.assign({},d.owned),weekly:Object.assign({wk:'',done:{}},d.weekly)})}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(O))}catch(e){}};
@@ -3764,12 +3764,7 @@ function vfx(){const m=map();if(!m||!ants||!ants.length)return;bindTap();const{c
  {const pc=Math.round(220*Q());if(parts.length>pc)parts.splice(0,parts.length-pc)}
  /* 11 soft surface shadow, offset by the sun */
  {const off=(phase-.5)*-2*cw*3,sg=c.createLinearGradient(0,sY,0,sY+ch*2.2);sg.addColorStop(0,`rgba(0,0,0,${.28*Math.max(.3,day)})`);sg.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=sg;c.fillRect(gx0+off,sY,gx1-gx0,ch*2.2)}
- /* 10 sunrise/sunset shafts, moonlight and night glow */
- {const dawn=Math.max(0,1-Math.abs(phase-.27)/.05),dusk=Math.max(0,1-Math.abs(phase-.73)/.05),k=Math.max(dawn,dusk);
-  if(k>0){c.save();c.globalCompositeOperation='screen';const dir=dawn>dusk?1:-1;for(let j=0;j<5;j++){const x0=gx0+(gx1-gx0)*(dir>0?.05+j*.08:.95-j*.08),gr=c.createLinearGradient(x0,gy0,x0+dir*(gx1-gx0)*.35,sY+ch*4);
-   gr.addColorStop(0,`rgba(255,190,110,${.16*k})`);gr.addColorStop(1,'rgba(255,190,110,0)');c.fillStyle=gr;c.beginPath();c.moveTo(x0,gy0);c.lineTo(x0+cw*2.4,gy0);c.lineTo(x0+dir*(gx1-gx0)*.35+cw*6,sY+ch*4);c.lineTo(x0+dir*(gx1-gx0)*.35,sY+ch*4);c.fill()}c.restore()}
-  const night=1-day;if(night>.4){c.save();c.globalCompositeOperation='screen';c.fillStyle=`rgba(90,120,170,${.07*night})`;c.fillRect(gx0,gy0,gx1-gx0,sY-gy0);
-   if(!LOW)for(const a of ants){if(a.y>SURF+1)continue;const px=X(a.x+.5),py=Y(a.y+.5),r=Math.max(3,cw*1.2),gg=c.createRadialGradient(px,py,0,px,py,r);gg.addColorStop(0,`rgba(170,200,255,${.18*night})`);gg.addColorStop(1,'rgba(170,200,255,0)');c.fillStyle=gg;c.fillRect(px-r,py-r,r*2,r*2)}c.restore()}}
+ /* 10 sun and moon are shown as discs only (no light rays or moonlight wash) */
  /* 9 heat lamp fixture, light cone and shimmer */
  if(R.lamp){const lx=X(W*.5),ly=Y(SURF-GT)+ch*1.2,base=sY,half=(gx1-gx0)*.28;c.save();c.globalCompositeOperation='screen';const cg=c.createLinearGradient(0,ly,0,base+ch*6);cg.addColorStop(0,'rgba(255,170,80,.30)');cg.addColorStop(.7,'rgba(255,140,60,.10)');cg.addColorStop(1,'rgba(255,120,40,0)');
   c.fillStyle=cg;c.beginPath();c.moveTo(lx-cw*1.5,ly);c.lineTo(lx+cw*1.5,ly);c.lineTo(lx+half,base+ch*6);c.lineTo(lx-half,base+ch*6);c.fill();
